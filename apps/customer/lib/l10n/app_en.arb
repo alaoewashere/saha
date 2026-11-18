@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "title": "SAHA customer app",
+  "foundation": "Project foundation is ready.",
+  "noData": "Field discovery will be available after secure onboarding is implemented.",
+  "language": "Language",
+  "theme": "Appearance",
+  "system": "System",
+  "light": "Light",
+  "dark": "Dark"
+}

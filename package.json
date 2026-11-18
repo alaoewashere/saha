@@ -1,0 +1,14 @@
+{
+  "name": "saha",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "build": "pnpm --filter './apps/*-web' build",
+    "lint": "pnpm --filter './apps/*-web' lint",
+    "typecheck": "pnpm --filter './apps/*-web' typecheck",
+    "test": "node --test packages/localization/test/*.test.mjs"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  }
+}

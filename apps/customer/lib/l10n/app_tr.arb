@@ -1,0 +1,11 @@
+{
+  "@@locale": "tr",
+  "title": "SAHA müşteri uygulaması",
+  "foundation": "Proje temeli hazır.",
+  "noData": "Güvenli kayıt tamamlandıktan sonra saha keşfi kullanılabilecek.",
+  "language": "Dil",
+  "theme": "Görünüm",
+  "system": "Sistem",
+  "light": "Açık",
+  "dark": "Koyu"
+}

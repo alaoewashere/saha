@@ -1,0 +1,144 @@
+# Phase 0 source file manifest
+
+This lists every non-ignored source file created during Phase 0. Native Flutter scaffold files are included. Generated build outputs, dependency caches, and local credentials are ignored. The repository was initialized locally without a commit or push.
+
+## Created files
+
+- `.env.example`
+- `.github/workflows/ci.yml`
+- `.gitignore`
+- `.prettierignore`
+- `.prettierrc.json`
+- `AGENTS.md`
+- `README.md`
+- `apps/admin-web/.env.local.example`
+- `apps/admin-web/app/[locale]/layout.tsx`
+- `apps/admin-web/app/[locale]/page.tsx`
+- `apps/admin-web/app/[locale]/preferences.tsx`
+- `apps/admin-web/app/globals.css`
+- `apps/admin-web/app/route.ts`
+- `apps/admin-web/eslint.config.mjs`
+- `apps/admin-web/next-env.d.ts`
+- `apps/admin-web/next.config.ts`
+- `apps/admin-web/package.json`
+- `apps/admin-web/tsconfig.json`
+- `apps/customer/.env.example`
+- `apps/customer/.gitignore`
+- `apps/customer/.metadata`
+- `apps/customer/README.md`
+- `apps/customer/analysis_options.yaml`
+- `apps/customer/android/.gitignore`
+- `apps/customer/android/app/build.gradle.kts`
+- `apps/customer/android/app/src/debug/AndroidManifest.xml`
+- `apps/customer/android/app/src/main/AndroidManifest.xml`
+- `apps/customer/android/app/src/main/kotlin/com/example/saha_customer/MainActivity.kt`
+- `apps/customer/android/app/src/main/res/drawable-v21/launch_background.xml`
+- `apps/customer/android/app/src/main/res/drawable/launch_background.xml`
+- `apps/customer/android/app/src/main/res/mipmap-hdpi/ic_launcher.png`
+- `apps/customer/android/app/src/main/res/mipmap-mdpi/ic_launcher.png`
+- `apps/customer/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png`
+- `apps/customer/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png`
+- `apps/customer/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`
+- `apps/customer/android/app/src/main/res/values-night/styles.xml`
+- `apps/customer/android/app/src/main/res/values/styles.xml`
+- `apps/customer/android/app/src/profile/AndroidManifest.xml`
+- `apps/customer/android/build.gradle.kts`
+- `apps/customer/android/gradle.properties`
+- `apps/customer/android/gradle/wrapper/gradle-wrapper.jar`
+- `apps/customer/android/gradle/wrapper/gradle-wrapper.properties`
+- `apps/customer/android/gradlew`
+- `apps/customer/android/gradlew.bat`
+- `apps/customer/android/settings.gradle.kts`
+- `apps/customer/ios/.gitignore`
+- `apps/customer/ios/Flutter/AppFrameworkInfo.plist`
+- `apps/customer/ios/Flutter/Debug.xcconfig`
+- `apps/customer/ios/Flutter/Release.xcconfig`
+- `apps/customer/ios/Podfile`
+- `apps/customer/ios/Podfile.lock`
+- `apps/customer/ios/Runner.xcodeproj/project.pbxproj`
+- `apps/customer/ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata`
+- `apps/customer/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist`
+- `apps/customer/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings`
+- `apps/customer/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme`
+- `apps/customer/ios/Runner.xcworkspace/contents.xcworkspacedata`
+- `apps/customer/ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist`
+- `apps/customer/ios/Runner.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings`
+- `apps/customer/ios/Runner/AppDelegate.swift`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json`
+- `apps/customer/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png`
+- `apps/customer/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png`
+- `apps/customer/ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md`
+- `apps/customer/ios/Runner/Base.lproj/LaunchScreen.storyboard`
+- `apps/customer/ios/Runner/Base.lproj/Main.storyboard`
+- `apps/customer/ios/Runner/Info.plist`
+- `apps/customer/ios/Runner/Runner-Bridging-Header.h`
+- `apps/customer/ios/Runner/SceneDelegate.swift`
+- `apps/customer/ios/RunnerTests/RunnerTests.swift`
+- `apps/customer/l10n.yaml`
+- `apps/customer/lib/l10n/app_ar.arb`
+- `apps/customer/lib/l10n/app_en.arb`
+- `apps/customer/lib/l10n/app_localizations.dart`
+- `apps/customer/lib/l10n/app_localizations_ar.dart`
+- `apps/customer/lib/l10n/app_localizations_en.dart`
+- `apps/customer/lib/l10n/app_localizations_tr.dart`
+- `apps/customer/lib/l10n/app_tr.arb`
+- `apps/customer/lib/main.dart`
+- `apps/customer/pubspec.lock`
+- `apps/customer/pubspec.yaml`
+- `apps/customer/test/widget_test.dart`
+- `apps/owner-web/.env.local.example`
+- `apps/owner-web/app/[locale]/layout.tsx`
+- `apps/owner-web/app/[locale]/page.tsx`
+- `apps/owner-web/app/[locale]/preferences.tsx`
+- `apps/owner-web/app/globals.css`
+- `apps/owner-web/app/route.ts`
+- `apps/owner-web/eslint.config.mjs`
+- `apps/owner-web/next-env.d.ts`
+- `apps/owner-web/next.config.ts`
+- `apps/owner-web/package.json`
+- `apps/owner-web/tsconfig.json`
+- `docs/DECISION_BLOCKERS.md`
+- `docs/DOCUMENTATION_AUDIT.md`
+- `docs/IMPLEMENTATION_PLAN.md`
+- `docs/IMPLEMENTATION_STATUS.md`
+- `docs/PHASE_0_FILE_MANIFEST.md`
+- `docs/REQUIREMENTS_TRACEABILITY.md`
+- `docs/adr/0001-monorepo-boundaries.md`
+- `docs/adr/0002-local-supabase-isolation.md`
+- `docs/adr/0003-locale-and-theme-foundation.md`
+- `package.json`
+- `packages/localization/package.json`
+- `packages/localization/src/index.ts`
+- `packages/localization/test/localization.test.mjs`
+- `pnpm-lock.yaml`
+- `pnpm-workspace.yaml`
+- `supabase/config.toml`
+- `supabase/functions/README.md`
+- `supabase/migrations/README.md`
+- `supabase/seed.sql`
+- `supabase/tests/README.md`
+- `tests/README.md`
+
+## Modified inherited files
+
+- `Project Initialization & Development Instructions/AGENTS.md` — corrected actual owner filename and founder approval note.
+- `Project Initialization & Development Instructions/13_DEVELOPMENT_ROADMAP.md` — retained historical approval note and appended current approval status.
+
+The other 19 inherited specification/decision files are preserved unchanged.
