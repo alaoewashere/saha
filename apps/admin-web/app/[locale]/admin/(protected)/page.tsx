@@ -29,6 +29,7 @@ const copy = {
     latestFields: 'Latest fields',
     noFields: 'No fields yet.',
     loadError: 'We could not load this. Try again.',
+    queuesUnavailable: 'Payment and refund counts are temporarily unavailable. Other dashboard information is still shown.',
     retry: 'Try again',
     status: { draft: 'Draft', published: 'Published', pending_review: 'In review', suspended: 'Suspended', archived: 'Archived' },
   },
@@ -48,6 +49,7 @@ const copy = {
     latestFields: 'Son sahalar',
     noFields: 'Henüz saha yok.',
     loadError: 'Bu yüklenemedi. Tekrar deneyin.',
+    queuesUnavailable: 'Ödeme ve iade sayıları geçici olarak kullanılamıyor. Diğer panel bilgileri gösteriliyor.',
     retry: 'Tekrar dene',
     status: { draft: 'Taslak', published: 'Yayımlandı', pending_review: 'İncelemede', suspended: 'Askıya alındı', archived: 'Arşivlendi' },
   },
@@ -67,6 +69,7 @@ const copy = {
     latestFields: 'أحدث الملاعب',
     noFields: 'لا توجد ملاعب بعد.',
     loadError: 'تعذر تحميل البيانات. حاول مرة أخرى.',
+    queuesUnavailable: 'أعداد المدفوعات والاستردادات غير متاحة مؤقتًا. ستظل بقية معلومات لوحة التحكم ظاهرة.',
     retry: 'حاول مرة أخرى',
     status: { draft: 'مسودة', published: 'منشور', pending_review: 'قيد المراجعة', suspended: 'موقوف', archived: 'مؤرشف' },
   },
@@ -98,9 +101,24 @@ export default async function AdminHome({ params }: { params: Promise<{ locale: 
     supabase.rpc('admin_list_subscription_payment_proofs'),
     supabase.rpc('admin_list_refund_cases'),
   ]);
-  const hasError = [waiting, totalFields, liveFields, cities, memberships, latest, paymentProofs, refunds].some((result) => result.error);
-  if (hasError) {
+  const failedCoreQueries = ([
+    ['submitted_applications', waiting],
+    ['field_count', totalFields],
+    ['published_field_count', liveFields],
+    ['enabled_cities', cities],
+    ['active_owner_memberships', memberships],
+    ['latest_fields', latest],
+  ] as const).flatMap(([name, result]) => result.error ? [name] : []);
+  if (failedCoreQueries.length > 0) {
+    console.error('[admin-home] required_queries_failed', { queries: failedCoreQueries });
     return <main className="admin-home-reference" dir={locale === 'ar' ? 'rtl' : 'ltr'}><p role="alert">{t.loadError}</p><Link href={`/${locale}/admin`}>{t.retry}</Link></main>;
+  }
+  const unavailableQueues = [
+    ...(paymentProofs.error ? ['subscription_payment_proofs'] : []),
+    ...(refunds.error ? ['refund_cases'] : []),
+  ];
+  if (unavailableQueues.length > 0) {
+    console.error('[admin-home] review_queues_unavailable', { queues: unavailableQueues });
   }
   const fields = (latest.data ?? []) as VenueRow[];
   const cityIds = [...new Set(fields.map((field) => field.city_id))];
@@ -112,8 +130,8 @@ export default async function AdminHome({ params }: { params: Promise<{ locale: 
   const publishedCount = liveFields.count ?? 0;
   const waitingCount = waiting.count ?? 0;
   const ownerCount = new Set((memberships.data ?? []).map((membership) => membership.user_id)).size;
-  const paymentCount = (paymentProofs.data ?? []).filter((proof: { status?: string }) => proof.status === 'pending').length;
-  const refundCount = (refunds.data ?? []).filter((item: { status?: string }) => item.status === 'open').length;
+  const paymentCount = paymentProofs.error ? null : (paymentProofs.data ?? []).filter((proof: { status?: string }) => proof.status === 'pending').length;
+  const refundCount = refunds.error ? null : (refunds.data ?? []).filter((item: { status?: string }) => item.status === 'open').length;
   const progress = fieldCount ? Math.min(100, Math.round(publishedCount / fieldCount * 100)) : 0;
   return (
     <main className="admin-home-reference" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
@@ -135,9 +153,10 @@ export default async function AdminHome({ params }: { params: Promise<{ locale: 
       </section>
       <section className="admin-home-list" aria-labelledby="admin-also-waiting">
         <h2 id="admin-also-waiting">{t.alsoWaiting}</h2>
-        {paymentCount > 0 && <Link className="admin-home-row" href={`/${locale}/admin/money?tab=payments`}><b>{paymentCount}</b><span>{t.payments}</span><span className="admin-home-chevron" aria-hidden="true">›</span></Link>}
-        {refundCount > 0 && <Link className="admin-home-row" href={`/${locale}/admin/support?tab=refunds`}><b>{refundCount}</b><span>{t.refunds}</span><span className="admin-home-chevron" aria-hidden="true">›</span></Link>}
-        {paymentCount === 0 && refundCount === 0 && <p className="admin-home-empty">{t.nothingWaiting}</p>}
+        {unavailableQueues.length > 0 && <p className="admin-home-unavailable" role="status">{t.queuesUnavailable}</p>}
+        {paymentCount !== null && paymentCount > 0 && <Link className="admin-home-row" href={`/${locale}/admin/money?tab=payments`}><b>{paymentCount}</b><span>{t.payments}</span><span className="admin-home-chevron" aria-hidden="true">›</span></Link>}
+        {refundCount !== null && refundCount > 0 && <Link className="admin-home-row" href={`/${locale}/admin/support?tab=refunds`}><b>{refundCount}</b><span>{t.refunds}</span><span className="admin-home-chevron" aria-hidden="true">›</span></Link>}
+        {unavailableQueues.length === 0 && paymentCount === 0 && refundCount === 0 && <p className="admin-home-empty">{t.nothingWaiting}</p>}
       </section>
       <section className="admin-home-list" aria-labelledby="admin-latest-fields">
         <h2 id="admin-latest-fields">{t.latestFields}</h2>

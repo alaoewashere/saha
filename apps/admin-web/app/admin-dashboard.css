@@ -501,6 +501,7 @@ html[data-theme="dark"] .admin-v2 {
 .admin-home-state.is-pending_review { color: var(--waiting); }
 .admin-home-state.is-suspended { color: var(--bad); }
 .admin-home-empty { margin: 0; padding: 18px 8px; color: var(--sub); }
+.admin-home-unavailable { margin: 0; padding: 14px 16px; border: 1px solid var(--waiting); border-radius: 16px; background: var(--card); color: var(--ink); line-height: 1.5; }
 @media (max-width: 820px) {
   .admin-home-hero { padding: 26px; }
   .admin-home-metrics { grid-template-columns: 1fr; }
