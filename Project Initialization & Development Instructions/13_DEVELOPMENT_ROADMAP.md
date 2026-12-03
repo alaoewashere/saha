@@ -191,8 +191,8 @@ Some implementation work can overlap after contracts stabilize, but **no phase i
 - Generate aligned 60-minute slots, 1–3 contiguous hours, ≥30min lead, through end of 14th field-local calendar day.
 - Owner opening hours can span 24h; owner closures cannot affect booked/held slots.
 - Enforce one atomic inventory claim per field + UTC hour for active holds, manual bookings, confirmed bookings and reschedule candidates.
-- Implement 15min initial hold if match start >60min away, 5min if 30–60min.
-- Enforce one active initial hold per customer and three expired initial holds/24h →24h restriction; admin override with reason/audit.
+- Implement a 15min initial hold for every eligible start at least 30min away (D38).
+- Enforce one active booking per customer. Expired holds do not trigger an account-level booking restriction (D37).
 - Implement deterministic expiration workers and idempotent release, avoiding scan/expiry races.
 - Integrate field entitlement check: field not bookable if unpublished, suspended or expired after allowed grace.
 - Create manual bookings with same slot exclusivity and cash/direct transfer/unpaid statuses; no promos.

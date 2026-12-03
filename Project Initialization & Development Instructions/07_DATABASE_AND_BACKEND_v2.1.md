@@ -21,7 +21,10 @@
 - **Flutter:** Public browsing, OTP verification, availability, booking, transfer receipt upload, cancellation/reschedule, refund cases, reviews, push notifications.
 - **Next.js Owner Dashboard:** Venue application, pitches/media, opening hours, manual bookings, receipt verification, refund proof, subscription renewal, promo consent, reimbursement ledger and disputes.
 - **Next.js Super Admin Dashboard:** Approvals, subscriptions, customer promo creation, reimbursements, fraud, appeals, ownership transfers, safety interventions, audit.
-- **Supabase Auth:** Identity, phone OTP for customers/owners, email/password plus TOTP MFA for the Super Admin.
+- **Supabase Auth:** Customer phone OTP; Venue Owner Google OAuth and passwordless email magic-link sign-in/self-registration (D35–D36); and Super Admin email/password. Owner registration creates an Auth identity only, never a role or venue membership. Opening an email link confirms the address; Google OAuth uses the provider's verified identity. Owner contact/phone verification for sensitive actions remains separate.
+- **SUPERSEDED FOUNDER AUTH UPDATE (2026-11-20):** Super Admin authorization is email/password + one of three private reusable access codes. This update replaces the TOTP/recovery-code references in this backend specification for Super Admin dashboard authorization only. Access-code authorization is not AAL2. Customer and Venue Owner authentication are unchanged.
+- **FOUNDER-APPROVED UPDATE (2026-11-25, D35):** Venue Owners use one-time email magic links for sign-in and self-registration. This supersedes D33 only on the owner sign-in method; an Auth identity alone still grants no owner role or venue membership. Customer authentication, owner phone verification for sensitive actions, and Super Admin authentication are unchanged.
+- **FOUNDER-APPROVED UPDATE (2026-11-25, D36):** Google OAuth is an additional Venue Owner sign-in and self-registration method. Provider credentials and allowed callback URLs must be configured in Supabase; OAuth-created identities still receive no owner role or venue membership until the existing application review/linking rules are satisfied.
 - **PostgreSQL:** Source of truth for permissions, inventory, booking state, financial ledgers, restrictions and audit.
 - **Supabase Storage:** Private transfer/refund/subscription/appeal evidence; published pitch media under approved visibility rules.
 - **Trusted backend:** Narrow SECURITY DEFINER RPCs and/or authenticated server/Edge Functions. Never trust client-supplied verified amounts, owner role, subscription status or calculated prices.
@@ -84,7 +87,7 @@ Do not introduce an automatic customer booking gateway, Saha booking commission,
 | `account_deletion_requests` | `id`, `user_id`, `requested_at`, `status`, `processed_at` | Market-law compliant deletion/anonymization |
 | `identity_recovery_cases` | `id`, `user_id`, `type`, `status`, `admin_id`, `evidence_refs` | Manual lost-phone recovery; no email-only owner bypass |
 
-**APPROVED:** Public browsing without account; OTP required to complete booking. Owner phone destination changes require fresh OTP. Super Admin uses email/password + TOTP MFA and recovery codes. No staff roles in MVP.
+**APPROVED:** Public browsing without account; OTP required to complete booking. Owner phone destination changes require fresh OTP. Super Admin uses email/password + three private reusable access codes under the superseding 2026-11-20 founder decision. No staff roles in MVP.
 
 **Constraints:** Unique active `(venue_id, role='venue_admin')`; unique active Super Admin account. Avoid relying solely on JWT role claims after membership transfer or revocation.
 
@@ -123,7 +126,7 @@ Do not introduce an automatic customer booking gateway, Saha booking commission,
 
 
 
-**APPROVED:** 60-minute aligned starts; contiguous bookings of 1, 2 or 3 hours; up to 14 days ahead; at least 30 minutes before match; no buffer. Owner hours and specific blocks apply. App and manual bookings must never overlap. Customer can have one active initial hold; 3 expired initial holds in rolling 24h cause a 24h hold restriction, with audited Super Admin override.
+**APPROVED:** 60-minute aligned starts; contiguous bookings of 1, 2 or 3 hours; up to 14 days ahead; at least 30 minutes before match; no buffer. Owner hours and specific blocks apply. App and manual bookings must never overlap. A customer may have one active booking; expired holds do not trigger an account-level booking restriction (D37). Keep expiry events for history and analytics.
 
 ### 5.1 Proposed inventory model
 
@@ -166,21 +169,21 @@ CREATE TABLE pitch_time_claims (
 1. Verify caller identity and OTP; confirm pitch belongs to approved/published venue.
 2. Evaluate venue subscription/grace, pitch restrictions, hours, blocks, horizon and lead time with server clock.
 3. Lock relevant pitch/inventory row (or equivalent serializable transaction); release expired claims and validate no active overlap.
-4. Enforce one active initial hold and abuse restrictions.
+4. Enforce one active customer booking; expired holds do not create a booking restriction (D37).
 5. Calculate server-side price, deposit/full choice and promo eligibility; snapshot receiving destination.
 6. Create booking hold, time claim, payment intent metadata and idempotency record **atomically**.
 7. Commit; enqueue notification using outbox.
 
 **Hold deadlines:** If match start is **more than 60 minutes** away: 15 minutes; if **30–60 minutes** away: 5 minutes. At exactly 60 minutes, use 5 minutes. Successful receipt must be fully uploaded **and registered** before deadline.
 
-**APPROVED (OPEN-DB-12):** A 30-minute rejected-receipt retry timeout is recorded separately and does **not** count as one of three initial-hold expiries in 24 hours. Suspected fraudulent receipts require Super Admin evidence review before fraud-based account restrictions.
+**APPROVED (OPEN-DB-12; D37):** A 30-minute rejected-receipt retry timeout is recorded separately. Expired holds do not create account-level booking cooldowns. Suspected fraudulent receipts require Super Admin evidence review before fraud-based account restrictions.
 
 ## 6. Booking, holds and reschedule schema
 
 ### Approved hold, receipt and reschedule edge cases (OPEN-DB-02, 06, 12)
 
-- Initial hold deadline is 15 minutes when match starts >60 minutes away, and 5 minutes when 30–60 minutes away. Upload completion means the evidence passed scanning and was durably registered before deadline, not merely that upload started.
-- Owner rejection opens a separate 30-minute replacement window; preserve claim. If it expires, release claim and log `receipt_retry_expired` **without** incrementing the initial-hold abuse counter. Fraud restrictions require Super Admin review of evidence and reason.
+- Initial hold deadline is 15 minutes for every eligible start at least 30 minutes away (D38). Upload completion means the evidence passed scanning and was durably registered before deadline, not merely that upload started.
+- Owner rejection opens a separate 30-minute replacement window; preserve claim. If it expires, release claim and log `receipt_retry_expired`. No hold expiry creates an account-level cooldown (D37). Fraud restrictions require Super Admin review of evidence and reason.
 - For a verified underpayment, open a 30-minute correction window with **two** additional upload attempts maximum. Do not confirm until verified paid amount meets required upfront. Keep claim while window valid; escalate unresolved owner verification if match ends; never silently confirm/cancel on match end.
 - A customer may successfully reschedule once, at least three hours before start, subject to owner approval and a 30-minute candidate hold. If the new booking costs more, permit 15 minutes for the difference receipt; only atomically swap old/new claims after funds are verified. Failure preserves original booking and its slot. Preserve original absolute promo discount; reject change when candidate falls outside original promo scope.
 
@@ -221,6 +224,8 @@ CREATE TABLE pitch_time_claims (
 | `transfer_disputes` | `id`, `booking_id?`, `late_transfer_case_id?`, `customer_id`, `status`, `evidence_refs`, `admin_decision` | Customer contests nonreceipt |
 
 **APPROVED:** Türkiye uses IBAN; Iraq uses configured bank/wallet methods. Owner may add/edit payment destinations after fresh OTP without Super Admin preapproval. Existing booking snapshots must not change. Underpayment requires difference before confirmation. Overpayment applies toward outstanding total and excess above total is refunded. Late transfer after expiry creates a financial case; **does not revive hold**; owner responds within 24 hours or escalates. New booking using received funds requires customer consent and new availability check.
+
+**TEMPORARY FOUNDER DIRECTION (D39, 2026-12-01):** Because secure owner SMS/OTP is currently unavailable, a Super Admin may use a separately audited, field-scoped manual payment check as the publication prerequisite. The immutable verification record marks `owner_phone_verification_bypassed`; it retains a null owner OTP timestamp and never changes Auth/profile phone-verification state. The RPC requires an explicit confirmation, current detail-version match, active owner assignment with a confirmed email or phone, approved owner application, and a non-sensitive method/reason. Publication requires this record for every destination whose owner phone is unverified, independent of the owner payment-edit OTP setting. Development read-back on 2026-12-01 showed that separate setting is false and D39 does not alter it. Existing publication, media-scan, subscription/trial and listing checks and customer booking OTP remain unchanged; Cloud Phone Auth remains disabled.
 
 **PROPOSED:** Encrypt full receiving details at rest where appropriate, expose only necessary masked fields outside an authorized booking flow, and retain original immutable evidence. Store verified transfer reference hashes to flag possible reuse, with manual review for legitimate shared references.
 
@@ -459,7 +464,7 @@ These are illustrative command contracts, **not finalized URLs or SQL signatures
 
 ### Approved authentication, uploads and data governance (OPEN-DB-04, 13, 14)
 
-- Super Admin TOTP recovery: generate **10 single-use recovery codes**, store only secure hashes; if all are lost, allow only documented identity-verified administrative recovery, **never SMS/email-only bypass**. Enforce Super Admin sessions 15 minutes inactivity and 12 hours absolute lifetime; venue owner sessions 24 hours inactivity; customer renewable sessions at most 30 days. Revoke relevant sessions after credential/MFA reset.
+- Super Admin access-code recovery: retain the three reusable codes only as salted password-grade verifiers; if all are lost, allow only the documented identity-verified database-owner recovery procedure, never email-only recovery. Enforce Super Admin sessions 15 minutes inactivity and 12 hours absolute lifetime; venue owner sessions 24 hours inactivity; customer renewable sessions at most 30 days. Revoke code authorization after credential reset, logout, rotation, or role revocation.
 - OTP: five-minute expiry, at most five incorrect attempts per challenge, minimum 60 seconds between resends, at most five SMS per phone per hour, plus IP/device limits. Test SMS provider delivery and fraud controls in both Iraq and Türkiye before release.
 - Images: JPG/PNG/WebP up to 10 MB; pitch videos MP4 up to 100 MB; payment/refund/subscription/appeal evidence JPG/PNG/PDF up to 10 MB. Validate actual content type, size and malware **before** accepting or exposing; quarantined/unscanned file cannot become a valid receipt. Private signed URLs with strict ownership and expiry. Public images only after approved venue publication; pitch video needs approval.
 - Disputed refund evidence never auto-resolves; Super Admin adjudicates. Define retention periods by verified market-specific legal policies, with litigation/legal hold for open cases and immutable evidence audit. Iraq/Türkiye tax, privacy, data transfer, invoicing and consumer law need country-specific counsel sign-off before launch.
@@ -467,12 +472,12 @@ These are illustrative command contracts, **not finalized URLs or SQL signatures
 
 
 - All transfer, refund, subscription, fraud and transfer-of-ownership evidence is private and append-only.
-- Public pitch photos may be served publicly only when venue/pitch is published; videos require Super Admin approval.
+- First venue publication releases every current photo in the same approved action after true-file-type, size, checksum, and malware validation. The field, first-publication trial, and public photo metadata commit together; failed scanning, upload, or release leaves the field unpublished. Public pitch photos may be served only after venue/pitch publication; videos require Super Admin approval.
 - Max 10 pitch photos and one video per pitch; size/type limits are **APPROVED**: pitch images JPG/PNG/WebP up to 10 MB; pitch videos MP4 up to 100 MB; receipts and case evidence JPG/PNG/PDF up to 10 MB.
 - Generate private signed URLs only after authorization; do not store permanent public receipt URLs.
 - Enforce content type, file size, checksum and path ownership; mandatory malware scanning and true-file-type validation **before** accepting or exposing evidence. Unscanned uploads are never valid payment proof.
 - Redact sensitive bank account, phone and identity details in logs/notifications.
-- Super Admin TOTP MFA required; owner payment destination edit needs fresh OTP.
+- Super Admin password plus private access-code authorization required; owner payment destination edit needs fresh OTP.
 - Owner lost-phone recovery requires manual Super Admin review; phone change revokes other sessions while retaining verified current session.
 - On approved ownership transfer, revoke old owner's venue membership immediately; other venue access remains.
 - Customer account deletion/anonymization must preserve legally required booking/payment records; Iraq/Türkiye retention, tax, privacy, invoicing and cross-border transfers require market-specific legal review before launch. Implement per-market retention settings, legal holds and export/deletion workflows; do not assert compliance before counsel signs off.
@@ -526,7 +531,7 @@ Each stage should include: migration up/down strategy, seed fixtures without pro
 | DB-T08 | Two-hour booking overlaps second hour | Rejected |
 | DB-T09 | Manual booking overlaps live app hold | Rejected |
 | DB-T10 | Blocked pitch interval overlaps hold | Rejected |
-| DB-T11 | Hold created at exactly 60-minute lead | 5-minute deadline |
+| DB-T11 | Hold created at exactly 60-minute lead | 15-minute deadline (D38) |
 | DB-T12 | Hold created >60-minute lead | 15-minute deadline |
 | DB-T13 | Receipt starts uploading before deadline but registers after | Hold expires; no confirmation |
 | DB-T14 | Receipt registered on time, owner delays | Protected claim, escalation; no auto-confirm |
@@ -581,9 +586,9 @@ Each stage should include: migration up/down strategy, seed fixtures without pro
 | DB-T58 | Refund after Saha reimbursement paid | Immutable original payout plus future-only reimbursement offset debt |
 | DB-T59 | Reimbursement dispute closed without payout decision | Not paid until documented Super Admin decision |
 | DB-T60 | Repeated payout request same idempotency key | Exactly one financial effect at DB level |
-| DB-T61 | Rejected receipt retry expires | Does not increment initial-hold abuse count |
+| DB-T61 | Rejected receipt retry expires | Releases the slot; no account-level cooldown is created |
 | DB-T62 | Fraud restriction requested without admin evidence review | Denied |
-| DB-T63 | Super Admin MFA recovery code reused | Rejected; single-use only |
+| DB-T63 | Previous Super Admin code after rotation | Rejected; all prior codes and active code sessions are invalidated |
 | DB-T64 | OTP sixth incorrect attempt or resend <60s | Rate limited |
 | DB-T65 | Receipt uploaded but malware scan pending | Cannot register as valid payment proof |
 | DB-T66 | Ownership transfer with unallocated historical liabilities | Cannot execute |
@@ -613,8 +618,8 @@ All 18 founder decisions are **APPROVED**. No `OPEN-DB-01`–`OPEN-DB-18` remain
 | OPEN-DB-09 | Super Admin-only reimbursement, seven-day per-venue settlement anchor, payout proof | §11 |
 | OPEN-DB-10 | Proportional partial-refund reimbursement adjustment, cancellation exclusions, immutable debt offset | §§8,11 |
 | OPEN-DB-11 | Manual booking cash/transfer/unpaid; logged cash refunds; no manual promo | §7 |
-| OPEN-DB-12 | Receipt retry expiry excluded from initial-hold abuse count; evidence-based fraud decisions | §§5,12 |
-| OPEN-DB-13 | Ten MFA recovery codes, verified recovery, OTP/session limits | §16 |
+| OPEN-DB-12 | Evidence-based fraud decisions; expired-hold cooldown removed by D37 | §§5,12 |
+| OPEN-DB-13 | Three high-entropy reusable Super Admin access codes, verified recovery, OTP/session limits | §16; superseded by founder decision 2026-11-20 |
 | OPEN-DB-14 | File types/sizes, mandatory scan, admin refund adjudication, market retention/legal hold | §§8,16 |
 | OPEN-DB-15 | 14-local-day fraud appeal and 7-day admin response; ownership transfer liabilities and limited history | §12 |
 | OPEN-DB-16 | Reviews tied to actual pitch; venue rating equal-weight per individual review | §4 |

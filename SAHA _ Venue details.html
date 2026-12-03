@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SAHA | Venue details</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--cv:#DDE5F2;--pg:#F4F6FA;--cd:#FFFFFF;--tx:#111A2B;--sl:#566176;--ac:#0A7A3C;--bt:#111A2B;--bn:#3DFF8B;--in:#EEF1F6;--mp:#E3EAF4;--rd:#CBD6E6;--ne:#3DFF8B}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--cv:#070B14;--pg:#0E1524;--cd:#172238;--tx:#F4F7FB;--sl:#9AA4B2;--ac:#3DFF8B;--bt:#3DFF8B;--bn:#111A2B;--in:#1D2A44;--mp:#1D2A44;--rd:#2A3A5C}}
+:root[data-theme=dark]{--cv:#070B14;--pg:#0E1524;--cd:#172238;--tx:#F4F7FB;--sl:#9AA4B2;--ac:#3DFF8B;--bt:#3DFF8B;--bn:#111A2B;--in:#1D2A44;--mp:#1D2A44;--rd:#2A3A5C}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--cv);color:var(--tx);font-family:'Plus Jakarta Sans','Noto Sans Arabic',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:start}
+:focus-visible{outline:2px solid var(--ne);outline-offset:2px}
+.ph{width:min(390px,100%);height:min(800px,calc(100dvh - 70px));background:var(--pg);border-radius:44px;border:8px solid #111A2B;position:relative;overflow:hidden}
+.sc{height:100%;overflow:auto;padding:14px 16px 120px;scrollbar-width:none}
+.ph1{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/3.3}
+.ph1 .tr{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.ph1 .tr svg{flex:none;width:100%;height:100%;scroll-snap-align:center}
+.rb{position:absolute;top:12px;width:42px;height:42px;border-radius:50%;background:var(--cd);display:flex;align-items:center;justify-content:center}
+.cn{position:absolute;bottom:12px;inset-inline-end:12px;background:rgba(17,26,43,.7);color:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
+h1{margin:18px 4px 6px;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.mt{display:flex;align-items:center;gap:8px;color:var(--sl);font-size:13px;margin:0 4px 6px}
+.fc{display:flex;gap:10px;overflow-x:auto;margin:16px -16px 4px;padding:0 16px;scrollbar-width:none}
+.fc div{flex:none;width:88px;height:88px;border-radius:24px;background:var(--cd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:600;text-align:center;padding:0 6px}
+.fc svg{color:var(--ac)}
+h2{margin:24px 4px 10px;font-size:19px;font-weight:800}
+.ab{margin:0 4px;color:var(--sl);font-size:14px;line-height:1.6}
+.ab.c{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lk{color:var(--ac);font-weight:700;font-size:14px;margin:6px 4px 0;display:inline-block}
+.dy{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+.dy button{flex:none;width:58px;height:74px;border-radius:20px;background:var(--cd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--sl);font-weight:600}
+.dy b{font-size:19px;color:var(--tx);font-weight:800}
+.dy .on{background:var(--bt);color:var(--bn)}.dy .on b{color:var(--bn)}
+.sl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sl button{height:48px;border-radius:16px;background:var(--cd);font-weight:700;font-size:13px;text-align:center}
+.sl .x{color:var(--sl);opacity:.45;text-decoration:line-through;cursor:default}
+.sl .on{background:var(--bt);color:var(--bn)}
+.lc{background:var(--cd);border-radius:28px;overflow:hidden}
+.lc svg{display:block;width:100%;height:150px}
+.lc div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;font-size:13px;line-height:1.45}
+.om{flex:none;height:38px;padding:0 16px;border-radius:999px;background:var(--bt);color:var(--bn);font-weight:700;font-size:13px;display:flex;align-items:center}
+.bar{position:absolute;left:0;right:0;bottom:0;background:var(--cd);padding:14px 18px max(18px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:28px 28px 0 0}
+.bar .p{font-size:21px;font-weight:800;letter-spacing:-.01em}.bar .s{font-size:12px;color:var(--sl);margin-top:2px}
+.bk{height:54px;padding:0 28px;border-radius:999px;background:var(--bt);color:var(--bn);font-weight:800;font-size:15px;white-space:nowrap}
+.bk:disabled{background:var(--in);color:var(--sl);cursor:default}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ch{height:36px;padding:0 16px;border-radius:999px;background:var(--cd);font-weight:700;font-size:13px}
+.ch.on{background:var(--bt);color:var(--bn)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:var(--bt);color:var(--bn);padding:12px 22px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.s{opacity:1;transform:translate(-50%,0)}
+@media(max-width:440px){.ph{border:0;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="ph" id="ph"><div class="sc" id="sc"></div><div class="bar" id="bar"></div></div>
+<div class="ctl"><button class="ch on" data-l="en">EN</button><button class="ch" data-l="tr">TR</button><button class="ch" data-l="ar">عربي</button><button class="ch" id="th">Light / Dark</button></div>
+<div class="toast" id="ts" role="status"></div>
+<script>
+var S={en:{r:'No verified reviews yet',f:['7v7','Scoreboard','Spectator seating','Toilets'],ab:'About this venue',rm:'Read more',rl:'Read less',av:'Available times',lc:'Location',om:'Open in Maps',rv:'Reviews',ph:'per hour',bk:'Book now',ct:'Choose a time',dp:'Deposit',bd:'Booked',tt:['Booked','Booked'],cur:'IQD'},
+tr:{r:'Henüz doğrulanmış yorum yok',f:['7v7','Skor tabelası','Tribün','Tuvalet'],ab:'Saha hakkında',rm:'Devamını oku',rl:'Daha az',av:'Müsait saatler',lc:'Konum',om:'Haritada aç',rv:'Yorumlar',ph:'saat başı',bk:'Hemen ayır',ct:'Saat seç',dp:'Kapora',cur:'IQD'},
+ar:{r:'لا توجد تقييمات موثقة بعد',f:['7 ضد 7','لوحة نتائج','مدرجات','مرافق صحية'],ab:'عن الملعب',rm:'اقرأ المزيد',rl:'عرض أقل',av:'الأوقات المتاحة',lc:'الموقع',om:'افتح في الخرائط',rv:'التقييمات',ph:'للساعة',bk:'احجز الآن',ct:'اختر وقتاً',dp:'العربون',cur:'د.ع'}};
+var AD='8FW3+F8J, Imam Ali Street, Baghdad, Baghdad Governorate, Iraq',AB='Holds around 6,000 spectators and has hosted major domestic fixtures, including national cup matches and international friendlies.';
+var lg='en',dy=0,sl=null,op=false,T=document.getElementById('ts'),tm;
+function toast(m){T.textContent=m;T.className='toast s';clearTimeout(tm);tm=setTimeout(function(){T.className='toast'},1800)}
+function sc(k,g,s,o){var a=[{sky:'#16234A',g1:'#1E8C4B',g2:'#27A35A',o:1},{sky:'#8FC7F2',g1:'#2E9A55',g2:'#3BB367',o:0},{sky:'#F2A86B',g1:'#23844A',g2:'#2D9A58',o:.5}][k],h='<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="'+a.sky+'"/><path d="M0 150V120L60 112L140 118L230 108L330 116L400 110V150Z" fill="#0F1830" opacity=".55"/>';
+[52,348].forEach(function(x){h+='<rect x="'+(x-3)+'" y="40" width="6" height="150" fill="#8A93A6"/><rect x="'+(x-22)+'" y="30" width="44" height="14" rx="5" fill="#C9D0DC"/><circle cx="'+x+'" cy="37" r="46" fill="#FFF6C2" opacity="'+(.22*a.o)+'"/>'});
+h+='<polygon points="0,150 400,150 400,300 0,300" fill="'+a.g1+'"/>';for(var i=0;i<6;i+=2)h+='<polygon points="'+(40+i*64)+',150 '+(104+i*64)+',150 '+(i*90+30)+',300 '+(i*90-60)+',300" fill="'+a.g2+'"/>';
+return h+'<g stroke="#fff" stroke-width="2.5" fill="none" opacity=".9"><polygon points="70,160 330,160 392,292 8,292"/><line x1="200" y1="160" x2="200" y2="292"/><ellipse cx="200" cy="226" rx="46" ry="16"/></g></svg>'}
+function ic(i){var p=['M3 20c0-4 3-6 6-6s6 2 6 6M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a3 3 0 1 0 0-6','M3 6h18v12H3zM8 12h8','M4 18h16M6 18v-6h12v6M8 12V8h8v4','M6 3h12v18H6zM10 8h4M10 13h4'];return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="'+p[i]+'"/></svg>'}
+function booked(d,h){return d===0&&h<19||(d*3+h)%4===0}
+function price(){return lg==='ar'?'25,000 '+S.ar.cur:'IQD 25,000'}
+function draw(){var t=S[lg],ph=document.getElementById('ph'),L=lg==='ar'?'ar-u-nu-latn':lg==='tr'?'tr-TR':'en-GB';ph.dir=lg==='ar'?'rtl':'ltr';document.documentElement.lang=lg;
+var days='',base=new Date(2026,10,26);for(var i=0;i<7;i++){var d=new Date(2026,10,26+i);days+='<button class="'+(i===dy?'on':'')+'" data-d="'+i+'">'+d.toLocaleDateString(L,{weekday:'short'})+'<b>'+d.getDate()+'</b></button>'}
+var sls='';for(var h=15;h<24;h++){var x=booked(dy,h),on=sl===h;sls+='<button class="'+(x?'x':on?'on':'')+'" '+(x?'disabled':'data-s="'+h+'"')+'>'+h+':00 – '+(h+1===24?'00':h+1)+':00</button>'}
+var dt=new Date(2026,10,26+dy).toLocaleDateString(L,{weekday:'short',day:'numeric',month:'short'});
+document.getElementById('sc').innerHTML='<div class="ph1"><div class="tr" id="tr">'+sc(0)+sc(1)+sc(2)+'</div><button class="rb" style="inset-inline-start:12px" data-t="Back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="'+(lg==='ar'?'M5 12h14M13 6l6 6-6 6':'M19 12H5M11 6l-6 6 6 6')+'"/></svg></button><button class="rb" style="inset-inline-end:12px" data-t="Share" aria-label="Share"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg></button><div class="cn" id="cn">1 / 3</div></div>'
++'<h1>Arena 99</h1><div class="mt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>'+t.r+'</div>'
++'<div class="fc">'+t.f.map(function(f,i){return '<div>'+ic(i)+f+'</div>'}).join('')+'</div>'
++'<h2>'+t.ab+'</h2><p class="ab'+(op?'':' c')+'">'+AB+'</p><button class="lk" data-o="1">'+(op?t.rl:t.rm)+'</button>'
++'<h2>'+t.av+'</h2><div class="dy">'+days+'</div><div class="sl">'+sls+'</div>'
++'<h2>'+t.lc+'</h2><div class="lc"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="150" fill="var(--mp)"/><g stroke="var(--rd)" stroke-width="10" fill="none"><path d="M0 100H400M120 0V150M290 0V150M0 40L400 70"/></g><g fill="var(--rd)" opacity=".6"><rect x="20" y="10" width="80" height="60" rx="6"/><rect x="310" y="90" width="70" height="46" rx="6"/></g><path d="M200 38a15 15 0 0 1 15 15c0 12-15 30-15 30S185 65 185 53a15 15 0 0 1 15-15z" fill="var(--bt)"/><circle cx="200" cy="53" r="6" fill="var(--bn)"/></svg><div><span>'+AD+'</span><span class="om">'+t.om+'</span></div></div>'
++'<h2>'+t.rv+'</h2><p class="ab">'+t.r+'</p>';
+document.getElementById('bar').innerHTML='<div><div class="p">'+price()+'</div><div class="s">'+(sl!==null?dt+' · '+sl+':00 – '+(sl+1)+':00':t.ph)+'</div></div><button class="bk" data-b="1"'+(sl===null?' disabled':'')+'>'+(sl===null?t.ct:t.bk)+'</button>';
+var tr=document.getElementById('tr');tr.addEventListener('scroll',function(){document.getElementById('cn').textContent=(Math.round(Math.abs(tr.scrollLeft)/tr.clientWidth)+1)+' / 3'})}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset,sc=document.getElementById('sc').scrollTop;
+if(d.l){lg=d.l;document.querySelectorAll('.ch[data-l]').forEach(function(x){x.classList.toggle('on',x===b)});sl=null;draw()}
+else if(d.d){dy=+d.d;sl=null;draw();document.getElementById('sc').scrollTop=sc}
+else if(d.s){sl=+d.s;draw();document.getElementById('sc').scrollTop=sc}
+else if(d.o){op=!op;draw();document.getElementById('sc').scrollTop=sc}
+else if(d.t)toast(d.t);
+else if(d.b)toast(S[lg].dp+': '+(lg==='ar'?'12,500 '+S.ar.cur:'IQD 12,500')+' (50%)');
+else if(b.id==='th'){var r=document.documentElement,dk=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=dk?'light':'dark'}});
+draw();
+</script>
+</body>
+</html>

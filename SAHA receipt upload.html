@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SAHA | Receipt upload</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--cv:#DDE5F2;--pg:#F4F6FA;--cd:#FFFFFF;--tx:#111A2B;--sl:#566176;--ac:#0A7A3C;--bt:#111A2B;--bn:#3DFF8B;--in:#EEF1F6;--rd:#B3261E;--dot:rgba(17,26,43,.2);--ne:#3DFF8B}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--cv:#070B14;--pg:#0E1524;--cd:#172238;--tx:#F4F7FB;--sl:#9AA4B2;--ac:#3DFF8B;--bt:#3DFF8B;--bn:#111A2B;--in:#1D2A44;--rd:#FF8A80;--dot:rgba(154,164,178,.25)}}
+:root[data-theme=dark]{--cv:#070B14;--pg:#0E1524;--cd:#172238;--tx:#F4F7FB;--sl:#9AA4B2;--ac:#3DFF8B;--bt:#3DFF8B;--bn:#111A2B;--in:#1D2A44;--rd:#FF8A80;--dot:rgba(154,164,178,.25)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--cv);color:var(--tx);font-family:'Plus Jakarta Sans','Noto Sans Arabic',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(10px,env(safe-area-inset-top,0px)) 10px max(10px,env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:start}
+:focus-visible{outline:2px solid var(--ne);outline-offset:2px}
+.ph{width:min(390px,100%);height:min(790px,calc(100dvh - 70px));background:var(--pg);border-radius:44px;border:8px solid #111A2B;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:16px 18px 0}
+.tp{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.rb{width:42px;height:42px;border-radius:50%;background:var(--cd);display:flex;align-items:center;justify-content:center;flex:none}
+h1{margin:0;font-size:22px;font-weight:800}
+.hold{background:var(--cd);border-radius:22px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sl);margin-bottom:12px;gap:10px}
+.hold b{font-size:22px;color:var(--tx);font-weight:800;font-variant-numeric:tabular-nums}
+.hint{font-size:14px;color:var(--sl);margin:0 4px 12px;line-height:1.5}
+.zone{position:relative;flex:1;margin-bottom:96px;border-radius:30px;background:var(--cd);overflow:hidden;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.4px);background-size:18px 18px;touch-action:manipulation}
+.zone:before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--ne) 1.6px,transparent 1.8px);background-size:18px 18px;-webkit-mask-image:radial-gradient(circle 110px at var(--mx,50%) var(--my,50%),#000,transparent);mask-image:radial-gradient(circle 110px at var(--mx,50%) var(--my,50%),#000,transparent);opacity:0;transition:opacity .25s;pointer-events:none}
+.zone.h:before,.zone.d:before{opacity:.8}
+.card{position:relative;width:78%;min-height:210px;border-radius:28px;background:var(--pg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px 16px;text-align:center;cursor:pointer;transition:transform .18s ease-out,background .2s;will-change:transform}
+.zone.d .card{background:var(--in)}
+.ib{width:64px;height:64px;border-radius:20px;background:var(--cd);display:flex;align-items:center;justify-content:center;color:var(--tx);margin-bottom:6px;transition:transform .25s}
+.zone.d .ib{transform:translateY(-8px) scale(1.1);background:var(--bt);color:var(--bn)}
+.t1{font-weight:800;font-size:16px}.t2{font-size:12px;color:var(--sl);line-height:1.5}
+.th{width:100%;max-height:150px;border-radius:18px;object-fit:cover;display:block}
+.fn{font-weight:800;font-size:14px;word-break:break-all;margin-top:6px}
+.fa{display:flex;gap:16px;margin-top:4px}
+.fa button{color:var(--ac);font-weight:700;font-size:13px}.fa .rm{color:var(--rd)}
+.er{color:var(--rd);font-size:13px;font-weight:600;margin:0 6px 8px;position:absolute;bottom:104px;left:18px;right:18px}
+.bar{position:absolute;left:0;right:0;bottom:0;background:var(--cd);padding:14px 18px max(18px,env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0}
+.bk{width:100%;height:54px;border-radius:999px;background:var(--bt);color:var(--bn);font-weight:800;font-size:15px;text-align:center;position:relative;overflow:hidden}
+.bk:disabled{background:var(--in);color:var(--sl);cursor:default}
+.bk i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.22)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ch{height:34px;padding:0 14px;border-radius:999px;background:var(--cd);font-weight:700;font-size:12px}.ch.on{background:var(--bt);color:var(--bn)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:var(--bt);color:var(--bn);padding:12px 22px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.s{opacity:1;transform:translate(-50%,0)}
+@media(max-width:440px){.ph{border:0;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="ph" id="ph">
+<div class="tp"><button class="rb" id="bk0" aria-label="Back"></button><h1 id="h"></h1></div>
+<div class="hold"><span id="hl"></span><b id="tm">14:59</b></div>
+<p class="hint" id="hn"></p>
+<div class="zone" id="zn"><div class="card" id="cd" role="button" tabindex="0"></div></div>
+<p class="er" id="er" role="alert"></p>
+<div class="bar"><button class="bk" id="sd" disabled><i id="pg"></i><span id="sl"></span></button></div>
+<input type="file" id="fi" accept="image/jpeg,image/png,image/heic,application/pdf" hidden>
+</div>
+<div class="ctl"><button class="ch on" data-l="en">EN</button><button class="ch" data-l="tr">TR</button><button class="ch" data-l="ar">عربي</button><button class="ch" id="th">Light / Dark</button></div>
+<div class="toast" id="ts" role="status"></div>
+<script>
+var S={en:{h:'Upload your receipt',hl:'We are holding this time for you',hn:'Add a screenshot, photo or PDF of the transfer confirmation.',d1:'Drop your receipt here',d2:'or tap to choose · photo or PDF · up to 10 MB',d3:'Release to attach',ch:'Change file',rm:'Remove',sd:'Send receipt',sg:'Sending…',e1:'Use a photo (JPG, PNG, HEIC) or a PDF.',e2:'This file is over 10 MB.',ok:'Receipt sent. Waiting for the owner.'},
+tr:{h:'Dekontu yükle',hl:'Bu saati senin için tutuyoruz',hn:'Havale onayının ekran görüntüsünü, fotoğrafını veya PDF’ini ekle.',d1:'Dekontu buraya bırak',d2:'veya seçmek için dokun · fotoğraf veya PDF · en fazla 10 MB',d3:'Eklemek için bırak',ch:'Dosyayı değiştir',rm:'Kaldır',sd:'Dekontu gönder',sg:'Gönderiliyor…',e1:'Fotoğraf (JPG, PNG, HEIC) veya PDF kullan.',e2:'Bu dosya 10 MB’tan büyük.',ok:'Dekont gönderildi. Saha sahibi bekleniyor.'},
+ar:{h:'ارفع الإيصال',hl:'نحجز لك هذا الوقت لمدة',hn:'أضف لقطة شاشة أو صورة أو ملف PDF لتأكيد التحويل.',d1:'أفلت الإيصال هنا',d2:'أو المس للاختيار · صورة أو PDF · حتى 10 ميغابايت',d3:'أفلت للإرفاق',ch:'تغيير الملف',rm:'إزالة',sd:'إرسال الإيصال',sg:'جارٍ الإرسال…',e1:'استخدم صورة (JPG أو PNG أو HEIC) أو ملف PDF.',e2:'حجم الملف أكبر من 10 ميغابايت.',ok:'تم إرسال الإيصال. بانتظار صاحب الملعب.'}};
+var lg='en',f=null,url='',err='',busy=false,sec=899,T=document.getElementById('ts'),tm0;
+var $=function(i){return document.getElementById(i)};
+function toast(m){T.textContent=m;T.className='toast s';clearTimeout(tm0);tm0=setTimeout(function(){T.className='toast'},2000)}
+function sz(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function fm(s){return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+var UP='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.500 13.500 12 11l2.500 2.500"/></svg>';
+function draw(){var t=S[lg];$('ph').dir=lg==='ar'?'rtl':'ltr';document.documentElement.lang=lg;$('h').textContent=t.h;$('hl').textContent=t.hl;$('hn').textContent=t.hn;
+$('bk0').innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="'+(lg==='ar'?'M5 12h14M13 6l6 6-6 6':'M19 12H5M11 6l-6 6 6 6')+'"/></svg>';
+var c;if(f){var img=f.type.indexOf('image')===0&&url;c=(img?'<img class="th" src="'+url+'" alt="">':'<div class="ib" style="width:72px;height:72px"><b style="font-size:15px">PDF</b></div>')+'<div class="fn">'+f.name+'</div><div class="t2">'+sz(f.size)+'</div><div class="fa"><button data-a="ch">'+t.ch+'</button><button class="rm" data-a="rm">'+t.rm+'</button></div>'}
+else c='<div class="ib">'+UP+'</div><div class="t1">'+t.d1+'</div><div class="t2">'+t.d2+'</div>';
+$('cd').innerHTML=c;$('er').textContent=err;$('sl').textContent=busy?t.sg:t.sd;$('sd').disabled=!f||busy}
+function pick(x){err='';if(!x)return;var ok=/^image\/(jpeg|png|heic)$/.test(x.type)||x.type==='application/pdf'||/\.(jpe?g|png|heic|pdf)$/i.test(x.name);if(!ok){err=S[lg].e1;draw();return}if(x.size>10485760){err=S[lg].e2;draw();return}if(url)URL.revokeObjectURL(url);f=x;url=x.type.indexOf('image')===0?URL.createObjectURL(x):'';draw()}
+var z=$('zn'),cd=$('cd');
+z.addEventListener('pointermove',function(e){var r=z.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;z.style.setProperty('--mx',x+'px');z.style.setProperty('--my',y+'px');z.classList.add('h');var dx=(x-r.width/2)*.07,dy=(y-r.height/2)*.07;cd.style.transform='translate('+Math.max(-12,Math.min(12,dx))+'px,'+Math.max(-12,Math.min(12,dy))+'px)'});
+z.addEventListener('pointerleave',function(){z.classList.remove('h');cd.style.transform=''});
+['dragenter','dragover'].forEach(function(n){z.addEventListener(n,function(e){e.preventDefault();z.classList.add('d');var r=z.getBoundingClientRect();z.style.setProperty('--mx',(e.clientX-r.left)+'px');z.style.setProperty('--my',(e.clientY-r.top)+'px');$('cd').querySelector('.t1')&&($('cd').querySelector('.t1').textContent=S[lg].d3)})});
+['dragleave','drop'].forEach(function(n){z.addEventListener(n,function(e){e.preventDefault();z.classList.remove('d');if(n==='drop'){pick(e.dataTransfer.files[0])}else draw()})});
+cd.addEventListener('click',function(e){if(e.target.closest('[data-a]'))return;$('fi').click()});
+cd.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fi').click()}});
+$('fi').addEventListener('change',function(e){pick(e.target.files[0]);e.target.value=''});
+cd.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='rm'){f=null;if(url)URL.revokeObjectURL(url);url='';draw()}else $('fi').click()});
+$('sd').addEventListener('click',function(){if(!f||busy)return;busy=true;draw();var p=0,iv=setInterval(function(){p+=8;$('pg').style.width=Math.min(p,100)+'%';if(p>=100){clearInterval(iv);busy=false;$('pg').style.width='0';toast(S[lg].ok);draw()}},90)});
+document.addEventListener('click',function(e){var b=e.target.closest('.ch');if(!b)return;if(b.dataset.l){lg=b.dataset.l;document.querySelectorAll('.ch[data-l]').forEach(function(x){x.classList.toggle('on',x===b)});err='';draw()}else if(b.id==='th'){var r=document.documentElement,dk=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=dk?'light':'dark'}});
+setInterval(function(){if(sec>0){sec--;$('tm').textContent=fm(sec)}},1000);
+draw();
+</script>
+</body>
+</html>

@@ -6,6 +6,8 @@
 
 > **Codex rule:** APPROVED means an existing founder decision; PROPOSED means technical guidance, not a new business decision; OPEN means unresolved. Never invent permissions or financial rules. Enforce authorization in trusted backend operations and Supabase RLS, not just in the UI. Never ship a Supabase service-role key in Flutter or browser code.
 
+> **SUPERSEDING FOUNDER-APPROVED AUTH UPDATES (2026-11-20 through 2026-11-25):** The permanent Super Admin sign-in is email + password, then one of exactly three private reusable access codes. This decision replaces Super Admin TOTP and recovery codes for privileged application authorization. Codes are 256-bit random values; store only per-code bcrypt verifiers (cost 12); never call this Supabase AAL2. RLS requires the active role, current Auth session, and a nonexpired/nonrevoked code authorization bound to that exact Auth session. Keep 15-minute inactivity and 12-hour absolute Super Admin session limits, lifecycle/audit invariants, and identity-verified owner-operated recovery. Venue Owners use Google OAuth or passwordless email magic links and may self-register (D35–D36); registration grants no role or venue membership. Customer authentication is unchanged. Until the forward-only migration is separately applied, Development continues to use its prior deployed policy.
+
 ## 1. Goals and trust boundaries
 
 Saha has Flutter customer applications, Next.js owner and Super Admin dashboards, and a Supabase backend. Protect customer identity, venue isolation, booking availability, payment evidence, refund records, subscriptions, promotions, reimbursements, and audit trails. Public catalog content must be separate from confidential booking and financial information. Every privileged action must verify both **who** is acting and **which resource** they may affect, plus the current business state.
@@ -17,7 +19,7 @@ Saha has Flutter customer applications, Next.js owner and Super Admin dashboards
 | Anonymous | Unauthenticated | Read approved published venue/pitch catalog and nonprivate availability; no booking completion |
 | Customer | Phone OTP-verified account | Own profile, bookings, transfer evidence, refund/dispute cases and eligible reviews |
 | Venue Admin | Authenticated venue owner | One admin account per venue; account may own multiple venues, each with distinct access and subscription |
-| Super Admin | One platform account, email/password + mandatory TOTP MFA/recovery codes | Platform-wide approvals, subscriptions, disputes, fraud, transfers and policy settings |
+| Super Admin | One platform account, email/password + one of three private access codes | Platform-wide approvals, subscriptions, disputes, fraud, transfers and policy settings |
 | System worker | Backend service identity, not business role | Narrow scheduled/transactional jobs only |
 
 No venue staff, Support Admin, Finance Admin or Market Manager roles in MVP. Design membership records to allow future expansion without granting extra privileges today.
@@ -32,17 +34,21 @@ No venue staff, Support Admin, Finance Admin or Market Manager roles in MVP. Des
 
 ### 3.2 Venue owner
 - Owner logs in to manage assigned venues only.
-- Fresh OTP required before adding/changing sensitive payment destination details.
+- **FOUNDER-APPROVED UPDATE (2026-11-22, D33; sign-in method superseded by D35):** Venue owners may self-register. Auth registration does not grant owner role, venue membership, or access to another user's application. Phone verification for sensitive account/payment-destination changes remains required.
+- **FOUNDER-APPROVED UPDATE (2026-11-25, D35):** Venue owners sign in or self-register with a one-time email magic link. The link confirms the email and creates an Auth identity when needed. Registration alone grants no owner role, venue membership, or access to another user's application. This supersedes D33 only on owner sign-in method; customer authentication, sensitive owner phone verification, and Super Admin authentication remain unchanged.
+- **FOUNDER-APPROVED UPDATE (2026-11-25, D36):** Google OAuth is an additional owner sign-in/self-registration method. A Google-authenticated account receives no owner role, venue membership, or access to another user's application until existing application review/linking rules are met. Keep customer authentication, sensitive owner phone verification, and Super Admin authentication unchanged.
+- Fresh OTP is required before adding/changing sensitive payment destination details whenever the audited `owner_payment_details_otp_required` setting is enabled. Development read-back on 2026-12-01 showed the separate setting is false; D39 does not change it.
 - Owner phone change requires verification of old and new numbers where possible.
 - If old number is lost, **Super Admin manually verifies identity and venue relationship**; no email-only automatic recovery.
 - After approved phone change, revoke other device sessions, preserve newly verified current session, and notify owner.
 - **PROPOSED:** Revalidate active venue membership on every privileged request; cached JWT claims alone must not preserve access after transfer.
 
 ### 3.3 Super Admin
-- Mandatory email/password **and TOTP MFA**; recovery codes supported.
-- Privileged actions require completed MFA, never password-only sessions.
+- Mandatory email/password followed by one of three reusable, high-entropy private access codes; password-only sessions cannot read or use privileged resources.
+- Verify access codes only server-side against salted bcrypt verifiers. Bind the short-lived authorization to the verified user and exact Supabase Auth `session_id`; never imply AAL2 or TOTP.
+- Apply the existing 15-minute inactivity and 12-hour absolute session limits, rate-limit failed codes, revoke authorization on logout/rotation/role revocation, and audit security events.
 - **PROPOSED:** Step-up authentication for high-impact actions (fraud debt waivers, ownership transfer, payment destination administration), with audit and session revocation controls.
-- **OPEN:** Recovery if sole Super Admin loses TOTP and recovery codes; exact step-up thresholds and session lifetime.
+- Recovery after losing all codes requires documented identity verification and the database-owner-only audited reset procedure in `docs/security/SUPER_ADMIN_ACCESS_CODES.md`; email or password alone cannot restore code authorization.
 
 ## 4. Permission matrix
 
@@ -96,7 +102,8 @@ Legend: R = read, C = create/request, U = update, A = approve/decide, — = deni
 - An owner can manage multiple venues, but no data access crosses to venues not currently assigned.
 - Venue registration remains unpublished until Super Admin approval. Changes to approved name/address/map require approval; previous published values remain until approved.
 - Owner may update photos, price and hours without preapproval but cannot alter already booked slots; video publication requires Super Admin approval.
-- Payment destination additions/edits require fresh OTP; customer booking uses immutable destination snapshot.
+- Payment destination additions/edits follow the audited owner-edit OTP runtime setting;
+- Temporary D39 exception: while owner SMS/OTP is unavailable, only a Super Admin may record a separately audited manual payment check for an otherwise eligible field's publication. An unverified owner phone always requires this current field-scoped record regardless of the owner-edit OTP setting. The check does not mark the phone verified or bypass active verified-owner assignment, malware scanning, subscription or other publication checks. Development's separate owner-edit OTP setting read false on 2026-12-01; D39 does not modify it.
 - Suspension blocks ordinary pitch edits/new bookings while allowing owner to view history and process refunds/disputes.
 - Administrative/financial suspension does not automatically cancel confirmed bookings; unsafe pitch can trigger admin-mediated cancellation and refunds.
 
@@ -200,7 +207,7 @@ Audit must be append-only and noneditable by ordinary clients. Use privacy-consc
 | Fake payment verification | Trusted owner verification, no direct client status mutation |
 | Owner approving Saha subscription | Super Admin-only operation |
 | Compromised owner phone | Manual Super Admin recovery, revoke sessions |
-| Compromised Super Admin password | Mandatory TOTP MFA, recovery controls |
+| Compromised Super Admin password | Three high-entropy access codes, rate limits, short-lived session authorization, recovery controls |
 | OTP abuse | Rate limits, purpose binding, replay prevention |
 | Double booking | Database transaction/exclusion or equivalent atomic claim |
 | Duplicate financial operation | Idempotency and append-only ledger |
@@ -282,7 +289,7 @@ Track these in `14_PENDING_DECISIONS.md`. Existing unresolved items in the appro
 ## 17. Founder approval checklist
 
 - [ ] Roles and one-owner-per-venue model correct.
-- [ ] Customer OTP and Super Admin TOTP MFA correct.
+- [ ] Customer OTP and Super Admin password-plus-access-code authorization correct.
 - [ ] Payment verification authority correctly separated.
 - [ ] Cross-venue and cross-customer isolation correct.
 - [ ] Booking/refund/suspension permissions correct.

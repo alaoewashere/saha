@@ -154,7 +154,7 @@ One customer identity can use both countries. Phone prefix, device location and 
 
 **Owner review escalation:** earlier of 30 minutes after proof upload or 60 minutes before match; if upload occurs within 60 minutes of match, escalate immediately. If owner remains silent past match end, escalate to Super Admin **without** automatically confirming or cancelling. Customer sees “Under review / escalated” and support context.
 
-**Rejected receipt:** show mandatory owner rejection reason and 30-minute replacement deadline while slot stays protected. If replacement proof is not successfully registered in time, cancel hold and release slot. This retry-window expiry **does not count** toward the 3-in-24h initial-hold abuse restriction.
+**Rejected receipt:** show mandatory owner rejection reason and 30-minute replacement deadline while slot stays protected. If replacement proof is not successfully registered in time, cancel hold and release slot. Expired holds do not create an account-level booking cooldown (D37).
 
 **Underpayment:** show verified amount, missing amount, 30-minute correction window and at most **2 additional proof attempts**. No confirmation until required funds verified. If correction fails, follow backend financial case/refund handling without inventing a successful booking.
 
@@ -262,7 +262,7 @@ Provide accessible support entry for booking/payment issues, late transfers, exc
 2. Browse venues and select a specific pitch and available 1–3-hour interval.
 3. Review exact server-calculated price and choose 50% deposit or 100% upfront; optionally apply eligible promo **only** with full payment.
 4. Verify phone via OTP before booking finalization; revalidate selected slot afterward.
-5. Trusted backend creates an atomic initial hold with immutable price and destination snapshots; client shows 5/15-minute deadline.
+5. Trusted backend creates an atomic initial hold with immutable price and destination snapshots; client shows the 15-minute server deadline (D38).
 6. Customer transfers directly to owner and uploads permitted receipt; file must pass validation and register before deadline.
 7. Slot stays protected pending owner review. Customer sees pending, not confirmed.
 8. Owner verifies actual funds. If sufficient, backend confirms booking and redeems eligible promo exactly once.
@@ -271,7 +271,7 @@ Provide accessible support entry for booking/payment issues, late transfers, exc
 ### J02 — Rejected or insufficient payment proof
 
 1. Owner rejects proof with reason; backend opens 30-minute retry window and preserves slot.
-2. Customer uploads replacement before deadline; if not, slot releases. Retry expiry does not count toward initial-hold abuse threshold.
+2. Customer uploads replacement before deadline; if not, the slot releases. The expiry does not create a customer booking cooldown (D37).
 3. For verified underpayment, show difference, 30-minute correction window and at most two additional proof attempts.
 4. If match passes without owner decision, escalate to Super Admin without auto-confirm/cancel.
 5. If customer money arrives after expired hold, handle via late-transfer case, not booking resurrection.
@@ -395,7 +395,8 @@ Use a single chosen state-management approach consistently (Riverpod, Bloc or eq
 - Payment destination details are visible only when necessary for an authorized booking and are snapshotted immutably.
 - Receipt, refund and dispute attachments remain private; signed URLs are short-lived and authorization-scoped.
 - Enforce rate limits for OTP, hold creation, receipt upload, promo attempts and dispute actions server-side.
-- Initial hold abuse: one active initial hold/customer; **three expired initial holds within rolling 24 hours** trigger **24-hour restriction**. Rejected-proof retry expiry is excluded. Super Admin override requires reason and audit.
+- One active booking per customer is enforced. Expired initial holds do not block the customer from making another booking once no active booking remains (D37).
+- If a legacy backend returns `booking_hold_restriction_active`, explain that 3 booking holds expired in the last 24 hours; never display it as a connection failure.
 - Fraud-related restriction is never imposed solely by an unreviewed allegation: Super Admin must review evidence and record reason.
 - Security-critical session/credential reset revokes sessions according to backend policy. Customer renewable session up to 30 days; do not invent an indefinite login.
 - Financial operations use idempotency and atomic DB transactions. UI tap debouncing alone is insufficient.
@@ -405,7 +406,7 @@ Use a single chosen state-management approach consistently (Riverpod, Bloc or eq
 
 **PROPOSED UX targets (non-binding until performance budget approval):** initial screen should show usable skeleton immediately; prioritize thumbnail compression and lazy gallery loading; cache public catalog data with explicit freshness; paginate reviews and booking history; keep search requests cancelable. Use appropriate image resizing, caching and bandwidth-aware loading.
 
-**Offline:** allow viewing clearly labeled cached public catalog and previously fetched own booking summaries only if privacy-safe; prohibit hold creation, receipt registration, payment confirmation, cancellation, reschedule or refund confirmation while offline. On reconnect, refetch before enabling actions. Handle backgrounding during 5-minute holds carefully; server expiration is final.
+**Offline:** allow viewing clearly labeled cached public catalog and previously fetched own booking summaries only if privacy-safe; prohibit hold creation, receipt registration, payment confirmation, cancellation, reschedule or refund confirmation while offline. On reconnect, refetch before enabling actions. Handle backgrounding during 15-minute holds carefully; server expiration is final.
 
 **Edge cases:** OTP expires during flow; simultaneous slot selection; owner changes destination after hold; upload finishes after hold deadline; pending malware scan; owner silent beyond match; underpayment; overpayment; deposit/full switch with promo; app timezone different from pitch; local repeated hour; stale push/deep link; refund installments; deleted/disabled venue; subscription lapse; suspended pitch; customer account deletion with open dispute.
 
@@ -428,13 +429,13 @@ Use a single chosen state-management approach consistently (Riverpod, Bloc or eq
 | APP-013 | Nonexistent local hour | Never offered/accepted |
 | APP-014 | Repeated local hour | Two distinct offset-labeled UTC choices |
 | APP-015 | Existing booking after timezone-rule update | Original UTC instants unchanged |
-| APP-016 | Initial hold at exactly 60-minute lead | 5-minute deadline |
+| APP-016 | Initial hold at exactly 60-minute lead | 15-minute deadline (D38) |
 | APP-017 | Initial hold with >60-minute lead | 15-minute deadline |
 | APP-018 | Receipt upload begins before but registers after expiry | Hold expires, no confirmation |
 | APP-019 | Receipt pending scan at deadline | Does not count as valid registration |
 | APP-020 | Valid receipt registered before deadline | Slot protected pending owner decision |
 | APP-021 | Owner rejects proof | 30-minute replacement countdown and reason |
-| APP-022 | Retry window expires | Slot released; no initial-hold abuse increment |
+| APP-022 | Retry window expires | Slot released; no customer booking cooldown |
 | APP-023 | Underpayment | 30-minute correction, max 2 additional attempts |
 | APP-024 | Owner silent past match end | Escalated, never auto-confirmed/cancelled |
 | APP-025 | 50% deposit on odd minor-unit total | Upfront ceil-half; remainder exact |
@@ -463,7 +464,7 @@ Use a single chosen state-management approach consistently (Riverpod, Bloc or eq
 | APP-048 | User A accesses User B booking/receipt | Denied by backend/RLS |
 | APP-049 | App resumes after network loss | Refetches authoritative deadlines and states |
 | APP-050 | Double-tap financial/booking action | Idempotent single server effect |
-| APP-051 | Three expired initial holds in rolling 24h | 24h hold restriction |
+| APP-051 | Three expired initial holds in rolling 24h | No booking cooldown; show a clear reason if a legacy backend returns the retired restriction code |
 | APP-052 | Venue/pitch suspended | New booking disabled; existing refunds accessible |
 | APP-053 | Account deletion requested | Clear process, legally required records retained per reviewed policy |
 | APP-054 | Receipt JPG/PNG/PDF >10MB or unsafe | Rejected; never treated as registered proof |

@@ -1,0 +1,320 @@
+.panel {
+  min-width: 0;
+}
+
+.header {
+  min-width: 0;
+  padding: 18px 24px 20px;
+}
+
+.content {
+  min-width: 0;
+  overflow-x: hidden;
+  padding: 24px;
+  scrollbar-gutter: stable;
+}
+
+.card {
+  width: 100%;
+  min-width: 0;
+  padding: 18px 20px;
+}
+
+.avatar {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--g);
+  color: var(--onG);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.phoneStatus {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--waiting) 13%, var(--panel));
+  color: var(--waiting);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.phoneStatus svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+
+.contactRows > div {
+  min-width: 0;
+  grid-template-columns: minmax(0, .4fr) minmax(0, .6fr);
+}
+
+.contactRows dt,
+.contactRows dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fieldList {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+
+.fieldCard {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.fieldCopy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.fieldCopy h4 {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.location,
+.assignment,
+.fieldMeta {
+  margin: 0;
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.assignment {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 4px;
+}
+
+.assignment > span {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: var(--sub);
+}
+
+.assignment.current {
+  color: var(--good);
+}
+
+.assignment.current > span {
+  background: var(--good);
+}
+
+.viewField {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: transform 150ms ease, border-color 150ms ease;
+}
+
+.viewField svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.viewField:hover {
+  border-color: var(--g);
+}
+
+.viewField:active {
+  transform: scale(.97);
+}
+
+.empty {
+  min-width: 0;
+  margin: 0;
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.notice {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--sub);
+}
+
+.notice > svg,
+.actionNotice > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin-block-start: 2px;
+}
+
+.notice p {
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.action {
+  display: inline-flex;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: transform 150ms ease, border-color 150ms ease;
+}
+
+.action > svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+}
+
+.action:hover {
+  border-color: var(--g);
+}
+
+.action:active {
+  transform: scale(.97);
+}
+
+.danger {
+  border-color: color-mix(in srgb, var(--bad) 28%, var(--line));
+  background: color-mix(in srgb, var(--bad) 8%, var(--panel));
+  color: var(--bad);
+}
+
+.danger:hover {
+  border-color: var(--bad);
+}
+
+.actionNotice {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.panel[dir='rtl'] .action:first-child > svg {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 520px) {
+  .header {
+    padding: 18px 24px 20px;
+  }
+
+  .content {
+    padding: 24px;
+  }
+
+  .card {
+    padding: 18px 20px;
+  }
+
+  .contactRows > div {
+    grid-template-columns: minmax(0, .42fr) minmax(0, .58fr);
+  }
+
+  .fieldCard {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .viewField {
+    align-self: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewField,
+  .action {
+    transition-duration: .01ms;
+  }
+
+  .viewField:active,
+  .action:active {
+    transform: none;
+  }
+}

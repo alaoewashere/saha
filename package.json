@@ -6,7 +6,7 @@
     "build": "pnpm --filter './apps/*-web' build",
     "lint": "pnpm --filter './apps/*-web' lint",
     "typecheck": "pnpm --filter './apps/*-web' typecheck",
-    "test": "node --test packages/localization/test/*.test.mjs"
+    "test": "node --test packages/localization/test/*.test.mjs apps/admin-web/test/*.test.mjs apps/owner-web/test/*.test.mjs supabase/tests/*.test.mjs"
   },
   "devDependencies": {
     "prettier": "^3.6.2"

@@ -117,7 +117,7 @@ Never combine customer booking funds, Saha subscription receipts, and promo reim
 1. Customer browses venues, available slots, prices and details without login.
 2. Customer verifies phone when committing to booking.
 3. Customer selects a continuous **1–3 hour** booking using 60-minute aligned slots, at most **14 days** in advance and at least **30 minutes** before start.
-4. Server atomically checks availability and places a temporary hold. Hold is **15 minutes** when start is more than 60 minutes away, or **5 minutes** when start is 30–60 minutes away.
+4. Server atomically checks availability and places a temporary hold for **15 minutes** at every eligible start time (30 minutes or more ahead); the near-start 5-minute hold is superseded by founder decision D38.
 5. Customer chooses 50% or 100% transfer and receives a snapshot of the owner's selected payment destination; uploads receipt before hold deadline.
 6. Receipt uploaded in time keeps slot reserved while owner checks actual funds. Rejected receipt allows **30 minutes** for corrected proof; failure releases slot.
 7. Booking becomes confirmed **only when owner verifies receipt of required funds**. Confirmation shows details/contact/location.

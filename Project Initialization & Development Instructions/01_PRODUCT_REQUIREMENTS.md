@@ -92,12 +92,12 @@ All access must be enforced with backend checks and Supabase RLS, not merely hid
 | ID | Requirement |
 |---|---|
 | BKG-01 | Customer selects pitch, date, contiguous 1–3-hour interval, and either 50% deposit or 100% upfront transfer. |
-| BKG-02 | If start is **more than 60 minutes away**, initial hold is **15 minutes**. If start is **30–60 minutes away**, initial hold is **5 minutes**. Under 30 minutes, cannot create a new booking. |
+| BKG-02 | Initial hold is **15 minutes** for every eligible start at least 30 minutes away. Under 30 minutes, cannot create a new booking (D38 supersedes the former shortened near-start hold). |
 | BKG-03 | Initial hold expires unless the receipt is fully uploaded and registered **before** the server-side deadline; beginning an upload before deadline is insufficient. |
-| BKG-04 | Once a validly timed receipt is uploaded, keep slot reserved during owner verification even after the initial 5/15-minute deadline. |
+| BKG-04 | Once a validly timed receipt is uploaded, keep slot reserved during owner verification even after the initial 15-minute deadline. |
 | BKG-05 | If owner rejects a receipt, preserve the slot for a **30-minute** reupload window; absent a new receipt in time, automatically cancel/release. |
 | BKG-06 | Owner must verify receipt of actual funds before booking becomes confirmed; no automatic confirmation on upload or timeout. |
-| BKG-07 | One active initial hold per customer; 3 expired holds in a rolling 24 hours trigger a 24-hour hold-creation block; Super Admin may override with documented reason. |
+| BKG-07 | A customer may have only one active booking at a time. Expired initial holds do not trigger an account-level booking block (D37). |
 | BKG-08 | First successful atomic hold wins a collision; multi-hour holds must block all overlapping hours. |
 | BKG-09 | Customer sees confirmation screen after owner approval, including pitch, date/time, address, map location, phone and payment status. |
 | BKG-10 | Booking can be placed at any allowed clock time within owner-configured hours, not restricted to conventional daytime. |

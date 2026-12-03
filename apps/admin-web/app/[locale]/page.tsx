@@ -1,6 +1,5 @@
 import { isLocale, messages } from '@saha/localization';
 import { notFound } from 'next/navigation';
-import { Preferences } from './preferences';
 
 export default async function Page({
   params,
@@ -12,10 +11,6 @@ export default async function Page({
   const copy = messages[locale];
   return (
     <main className="shell">
-      <header className="topbar">
-        <span className="brand">SAHA</span>
-        <Preferences locale={locale} copy={copy} />
-      </header>
       <section className="card">
         <p className="eyebrow">SAHA · ADMIN</p>
         <h1>{copy.adminTitle}</h1>

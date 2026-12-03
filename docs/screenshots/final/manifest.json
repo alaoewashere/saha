@@ -1,0 +1,383 @@
+{
+  "source": "Development-only seeded fixtures; no authenticated Playwright session",
+  "comparisons": [
+    {
+      "screen": "bookings-ar-dark-1440x900",
+      "reference": "bookings-ar-dark-1440x900-reference.png",
+      "fixture": "bookings-ar-dark-1440x900-fixture.png",
+      "comparison": "bookings-ar-dark-1440x900-comparison.png",
+      "mean_rgb_difference": 3.9
+    },
+    {
+      "screen": "bookings-ar-dark-390x844",
+      "reference": "bookings-ar-dark-390x844-reference.png",
+      "fixture": "bookings-ar-dark-390x844-fixture.png",
+      "comparison": "bookings-ar-dark-390x844-comparison.png",
+      "mean_rgb_difference": 10.9
+    },
+    {
+      "screen": "bookings-ar-dark-768x1024",
+      "reference": "bookings-ar-dark-768x1024-reference.png",
+      "fixture": "bookings-ar-dark-768x1024-fixture.png",
+      "comparison": "bookings-ar-dark-768x1024-comparison.png",
+      "mean_rgb_difference": 4.6
+    },
+    {
+      "screen": "bookings-en-light-1440x900",
+      "reference": "bookings-en-light-1440x900-reference.png",
+      "fixture": "bookings-en-light-1440x900-fixture.png",
+      "comparison": "bookings-en-light-1440x900-comparison.png",
+      "mean_rgb_difference": 3.0
+    },
+    {
+      "screen": "bookings-en-light-390x844",
+      "reference": "bookings-en-light-390x844-reference.png",
+      "fixture": "bookings-en-light-390x844-fixture.png",
+      "comparison": "bookings-en-light-390x844-comparison.png",
+      "mean_rgb_difference": 11.5
+    },
+    {
+      "screen": "bookings-en-light-768x1024",
+      "reference": "bookings-en-light-768x1024-reference.png",
+      "fixture": "bookings-en-light-768x1024-fixture.png",
+      "comparison": "bookings-en-light-768x1024-comparison.png",
+      "mean_rgb_difference": 4.8
+    },
+    {
+      "screen": "bookings-tr-dark-1440x900",
+      "reference": "bookings-tr-dark-1440x900-reference.png",
+      "fixture": "bookings-tr-dark-1440x900-fixture.png",
+      "comparison": "bookings-tr-dark-1440x900-comparison.png",
+      "mean_rgb_difference": 3.7
+    },
+    {
+      "screen": "bookings-tr-dark-390x844",
+      "reference": "bookings-tr-dark-390x844-reference.png",
+      "fixture": "bookings-tr-dark-390x844-fixture.png",
+      "comparison": "bookings-tr-dark-390x844-comparison.png",
+      "mean_rgb_difference": 15.9
+    },
+    {
+      "screen": "bookings-tr-dark-768x1024",
+      "reference": "bookings-tr-dark-768x1024-reference.png",
+      "fixture": "bookings-tr-dark-768x1024-fixture.png",
+      "comparison": "bookings-tr-dark-768x1024-comparison.png",
+      "mean_rgb_difference": 5.9
+    },
+    {
+      "screen": "field-ar-dark-1440x900",
+      "reference": "field-ar-dark-1440x900-reference.png",
+      "fixture": "field-ar-dark-1440x900-fixture.png",
+      "comparison": "field-ar-dark-1440x900-comparison.png",
+      "mean_rgb_difference": 6.2
+    },
+    {
+      "screen": "field-ar-dark-390x844",
+      "reference": "field-ar-dark-390x844-reference.png",
+      "fixture": "field-ar-dark-390x844-fixture.png",
+      "comparison": "field-ar-dark-390x844-comparison.png",
+      "mean_rgb_difference": 9.3
+    },
+    {
+      "screen": "field-ar-dark-768x1024",
+      "reference": "field-ar-dark-768x1024-reference.png",
+      "fixture": "field-ar-dark-768x1024-fixture.png",
+      "comparison": "field-ar-dark-768x1024-comparison.png",
+      "mean_rgb_difference": 9.4
+    },
+    {
+      "screen": "field-en-light-1440x900",
+      "reference": "field-en-light-1440x900-reference.png",
+      "fixture": "field-en-light-1440x900-fixture.png",
+      "comparison": "field-en-light-1440x900-comparison.png",
+      "mean_rgb_difference": 8.4
+    },
+    {
+      "screen": "field-en-light-390x844",
+      "reference": "field-en-light-390x844-reference.png",
+      "fixture": "field-en-light-390x844-fixture.png",
+      "comparison": "field-en-light-390x844-comparison.png",
+      "mean_rgb_difference": 11.9
+    },
+    {
+      "screen": "field-en-light-768x1024",
+      "reference": "field-en-light-768x1024-reference.png",
+      "fixture": "field-en-light-768x1024-fixture.png",
+      "comparison": "field-en-light-768x1024-comparison.png",
+      "mean_rgb_difference": 12.4
+    },
+    {
+      "screen": "field-tr-dark-1440x900",
+      "reference": "field-tr-dark-1440x900-reference.png",
+      "fixture": "field-tr-dark-1440x900-fixture.png",
+      "comparison": "field-tr-dark-1440x900-comparison.png",
+      "mean_rgb_difference": 7.3
+    },
+    {
+      "screen": "field-tr-dark-390x844",
+      "reference": "field-tr-dark-390x844-reference.png",
+      "fixture": "field-tr-dark-390x844-fixture.png",
+      "comparison": "field-tr-dark-390x844-comparison.png",
+      "mean_rgb_difference": 13.4
+    },
+    {
+      "screen": "field-tr-dark-768x1024",
+      "reference": "field-tr-dark-768x1024-reference.png",
+      "fixture": "field-tr-dark-768x1024-fixture.png",
+      "comparison": "field-tr-dark-768x1024-comparison.png",
+      "mean_rgb_difference": 10.5
+    },
+    {
+      "screen": "home-ar-dark-1440x900",
+      "reference": "home-ar-dark-1440x900-reference.png",
+      "fixture": "home-ar-dark-1440x900-fixture.png",
+      "comparison": "home-ar-dark-1440x900-comparison.png",
+      "mean_rgb_difference": 5.8
+    },
+    {
+      "screen": "home-ar-dark-390x844",
+      "reference": "home-ar-dark-390x844-reference.png",
+      "fixture": "home-ar-dark-390x844-fixture.png",
+      "comparison": "home-ar-dark-390x844-comparison.png",
+      "mean_rgb_difference": 29.4
+    },
+    {
+      "screen": "home-ar-dark-768x1024",
+      "reference": "home-ar-dark-768x1024-reference.png",
+      "fixture": "home-ar-dark-768x1024-fixture.png",
+      "comparison": "home-ar-dark-768x1024-comparison.png",
+      "mean_rgb_difference": 7.6
+    },
+    {
+      "screen": "home-en-light-1440x900",
+      "reference": "home-en-light-1440x900-reference.png",
+      "fixture": "home-en-light-1440x900-fixture.png",
+      "comparison": "home-en-light-1440x900-comparison.png",
+      "mean_rgb_difference": 15.9
+    },
+    {
+      "screen": "home-en-light-390x844",
+      "reference": "home-en-light-390x844-reference.png",
+      "fixture": "home-en-light-390x844-fixture.png",
+      "comparison": "home-en-light-390x844-comparison.png",
+      "mean_rgb_difference": 12.8
+    },
+    {
+      "screen": "home-en-light-768x1024",
+      "reference": "home-en-light-768x1024-reference.png",
+      "fixture": "home-en-light-768x1024-fixture.png",
+      "comparison": "home-en-light-768x1024-comparison.png",
+      "mean_rgb_difference": 19.7
+    },
+    {
+      "screen": "home-tr-dark-1440x900",
+      "reference": "home-tr-dark-1440x900-reference.png",
+      "fixture": "home-tr-dark-1440x900-fixture.png",
+      "comparison": "home-tr-dark-1440x900-comparison.png",
+      "mean_rgb_difference": 5.0
+    },
+    {
+      "screen": "home-tr-dark-390x844",
+      "reference": "home-tr-dark-390x844-reference.png",
+      "fixture": "home-tr-dark-390x844-fixture.png",
+      "comparison": "home-tr-dark-390x844-comparison.png",
+      "mean_rgb_difference": 32.8
+    },
+    {
+      "screen": "home-tr-dark-768x1024",
+      "reference": "home-tr-dark-768x1024-reference.png",
+      "fixture": "home-tr-dark-768x1024-fixture.png",
+      "comparison": "home-tr-dark-768x1024-comparison.png",
+      "mean_rgb_difference": 7.5
+    },
+    {
+      "screen": "money-ar-dark-1440x900",
+      "reference": "money-ar-dark-1440x900-reference.png",
+      "fixture": "money-ar-dark-1440x900-fixture.png",
+      "comparison": "money-ar-dark-1440x900-comparison.png",
+      "mean_rgb_difference": 17.1
+    },
+    {
+      "screen": "money-ar-dark-390x844",
+      "reference": "money-ar-dark-390x844-reference.png",
+      "fixture": "money-ar-dark-390x844-fixture.png",
+      "comparison": "money-ar-dark-390x844-comparison.png",
+      "mean_rgb_difference": 24.0
+    },
+    {
+      "screen": "money-ar-dark-768x1024",
+      "reference": "money-ar-dark-768x1024-reference.png",
+      "fixture": "money-ar-dark-768x1024-fixture.png",
+      "comparison": "money-ar-dark-768x1024-comparison.png",
+      "mean_rgb_difference": 17.6
+    },
+    {
+      "screen": "money-en-light-1440x900",
+      "reference": "money-en-light-1440x900-reference.png",
+      "fixture": "money-en-light-1440x900-fixture.png",
+      "comparison": "money-en-light-1440x900-comparison.png",
+      "mean_rgb_difference": 26.4
+    },
+    {
+      "screen": "money-en-light-390x844",
+      "reference": "money-en-light-390x844-reference.png",
+      "fixture": "money-en-light-390x844-fixture.png",
+      "comparison": "money-en-light-390x844-comparison.png",
+      "mean_rgb_difference": 33.8
+    },
+    {
+      "screen": "money-en-light-768x1024",
+      "reference": "money-en-light-768x1024-reference.png",
+      "fixture": "money-en-light-768x1024-fixture.png",
+      "comparison": "money-en-light-768x1024-comparison.png",
+      "mean_rgb_difference": 28.6
+    },
+    {
+      "screen": "money-tr-dark-1440x900",
+      "reference": "money-tr-dark-1440x900-reference.png",
+      "fixture": "money-tr-dark-1440x900-fixture.png",
+      "comparison": "money-tr-dark-1440x900-comparison.png",
+      "mean_rgb_difference": 17.0
+    },
+    {
+      "screen": "money-tr-dark-390x844",
+      "reference": "money-tr-dark-390x844-reference.png",
+      "fixture": "money-tr-dark-390x844-fixture.png",
+      "comparison": "money-tr-dark-390x844-comparison.png",
+      "mean_rgb_difference": 27.2
+    },
+    {
+      "screen": "money-tr-dark-768x1024",
+      "reference": "money-tr-dark-768x1024-reference.png",
+      "fixture": "money-tr-dark-768x1024-fixture.png",
+      "comparison": "money-tr-dark-768x1024-comparison.png",
+      "mean_rgb_difference": 19.0
+    },
+    {
+      "screen": "more-ar-dark-1440x900",
+      "reference": "more-ar-dark-1440x900-reference.png",
+      "fixture": "more-ar-dark-1440x900-fixture.png",
+      "comparison": "more-ar-dark-1440x900-comparison.png",
+      "mean_rgb_difference": 2.4
+    },
+    {
+      "screen": "more-ar-dark-390x844",
+      "reference": "more-ar-dark-390x844-reference.png",
+      "fixture": "more-ar-dark-390x844-fixture.png",
+      "comparison": "more-ar-dark-390x844-comparison.png",
+      "mean_rgb_difference": 5.2
+    },
+    {
+      "screen": "more-ar-dark-768x1024",
+      "reference": "more-ar-dark-768x1024-reference.png",
+      "fixture": "more-ar-dark-768x1024-fixture.png",
+      "comparison": "more-ar-dark-768x1024-comparison.png",
+      "mean_rgb_difference": 2.4
+    },
+    {
+      "screen": "more-en-light-1440x900",
+      "reference": "more-en-light-1440x900-reference.png",
+      "fixture": "more-en-light-1440x900-fixture.png",
+      "comparison": "more-en-light-1440x900-comparison.png",
+      "mean_rgb_difference": 3.5
+    },
+    {
+      "screen": "more-en-light-390x844",
+      "reference": "more-en-light-390x844-reference.png",
+      "fixture": "more-en-light-390x844-fixture.png",
+      "comparison": "more-en-light-390x844-comparison.png",
+      "mean_rgb_difference": 10.5
+    },
+    {
+      "screen": "more-en-light-768x1024",
+      "reference": "more-en-light-768x1024-reference.png",
+      "fixture": "more-en-light-768x1024-fixture.png",
+      "comparison": "more-en-light-768x1024-comparison.png",
+      "mean_rgb_difference": 4.6
+    },
+    {
+      "screen": "more-tr-dark-1440x900",
+      "reference": "more-tr-dark-1440x900-reference.png",
+      "fixture": "more-tr-dark-1440x900-fixture.png",
+      "comparison": "more-tr-dark-1440x900-comparison.png",
+      "mean_rgb_difference": 3.4
+    },
+    {
+      "screen": "more-tr-dark-390x844",
+      "reference": "more-tr-dark-390x844-reference.png",
+      "fixture": "more-tr-dark-390x844-fixture.png",
+      "comparison": "more-tr-dark-390x844-comparison.png",
+      "mean_rgb_difference": 11.4
+    },
+    {
+      "screen": "more-tr-dark-768x1024",
+      "reference": "more-tr-dark-768x1024-reference.png",
+      "fixture": "more-tr-dark-768x1024-fixture.png",
+      "comparison": "more-tr-dark-768x1024-comparison.png",
+      "mean_rgb_difference": 4.7
+    },
+    {
+      "screen": "payments-ar-dark-1440x900",
+      "reference": "payments-ar-dark-1440x900-reference.png",
+      "fixture": "payments-ar-dark-1440x900-fixture.png",
+      "comparison": "payments-ar-dark-1440x900-comparison.png",
+      "mean_rgb_difference": 9.8
+    },
+    {
+      "screen": "payments-ar-dark-390x844",
+      "reference": "payments-ar-dark-390x844-reference.png",
+      "fixture": "payments-ar-dark-390x844-fixture.png",
+      "comparison": "payments-ar-dark-390x844-comparison.png",
+      "mean_rgb_difference": 32.2
+    },
+    {
+      "screen": "payments-ar-dark-768x1024",
+      "reference": "payments-ar-dark-768x1024-reference.png",
+      "fixture": "payments-ar-dark-768x1024-fixture.png",
+      "comparison": "payments-ar-dark-768x1024-comparison.png",
+      "mean_rgb_difference": 13.5
+    },
+    {
+      "screen": "payments-en-light-1440x900",
+      "reference": "payments-en-light-1440x900-reference.png",
+      "fixture": "payments-en-light-1440x900-fixture.png",
+      "comparison": "payments-en-light-1440x900-comparison.png",
+      "mean_rgb_difference": 8.3
+    },
+    {
+      "screen": "payments-en-light-390x844",
+      "reference": "payments-en-light-390x844-reference.png",
+      "fixture": "payments-en-light-390x844-fixture.png",
+      "comparison": "payments-en-light-390x844-comparison.png",
+      "mean_rgb_difference": 29.1
+    },
+    {
+      "screen": "payments-en-light-768x1024",
+      "reference": "payments-en-light-768x1024-reference.png",
+      "fixture": "payments-en-light-768x1024-fixture.png",
+      "comparison": "payments-en-light-768x1024-comparison.png",
+      "mean_rgb_difference": 12.9
+    },
+    {
+      "screen": "payments-tr-dark-1440x900",
+      "reference": "payments-tr-dark-1440x900-reference.png",
+      "fixture": "payments-tr-dark-1440x900-fixture.png",
+      "comparison": "payments-tr-dark-1440x900-comparison.png",
+      "mean_rgb_difference": 10.2
+    },
+    {
+      "screen": "payments-tr-dark-390x844",
+      "reference": "payments-tr-dark-390x844-reference.png",
+      "fixture": "payments-tr-dark-390x844-fixture.png",
+      "comparison": "payments-tr-dark-390x844-comparison.png",
+      "mean_rgb_difference": 37.8
+    },
+    {
+      "screen": "payments-tr-dark-768x1024",
+      "reference": "payments-tr-dark-768x1024-reference.png",
+      "fixture": "payments-tr-dark-768x1024-fixture.png",
+      "comparison": "payments-tr-dark-768x1024-comparison.png",
+      "mean_rgb_difference": 16.0
+    }
+  ]
+}

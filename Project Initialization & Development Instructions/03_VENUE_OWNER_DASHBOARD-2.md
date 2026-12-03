@@ -51,16 +51,21 @@ Saha's Venue Owner Dashboard enables one verified venue administrator to manage 
 
 ### 3.1 Owner onboarding paths — APPROVED
 1. **Application path:** Owner applies to Saha; Super Admin reviews, approves and provisions/links owner account and venue listing.
-2. **Self-service path:** Owner registers, verifies identity/phone, enters venue and pitch details and submits for Super Admin review. Venue remains unpublished and unbookable until approved and trial/subscription activation.
+2. **Self-service path:** Owner signs in or creates an account using Google OAuth or a one-time email magic link, then enters venue and pitch details, verifies contact/phone as required by the workflow, and submits for Super Admin review. Account creation does not grant a venue role or membership. Venue remains unpublished and unbookable until approved and trial/subscription activation.
 
 **Minimum venue application:** venue name, market/city/area, address and map pin, contact phone, initial pitch information, photos, fixed hourly price, opening hours, and any required owner payment destinations. Proof of ownership or physical inspection is not automatically mandatory for every application; admin may request supporting evidence case-by-case.
 
 ### 3.2 Owner authentication
-- Phone verification/OTP for sensitive owner account and payment destination actions.
-- Adding/changing a booking payment destination requires **fresh OTP**.
+- **FOUNDER-APPROVED UPDATE (2026-11-22, D33; owner sign-in method superseded by D35):** Venue owners may self-register. Registration creates only an Auth identity; it grants no owner role, venue membership, publication rights, or Super Admin access. The owner must submit a venue application and wait for Super Admin review and linking/approval before accessing venue operations. This does not change customer phone OTP, owner phone verification for sensitive actions, or Super Admin authentication.
+- **FOUNDER-APPROVED UPDATE (2026-11-25, D35):** Venue owners enter an email address and receive a one-time magic link for both sign-in and self-registration. Opening the link confirms the email and authenticates the owner; a new Auth identity may be created, but it grants no owner role or venue membership. Supabase redirects to the owner application flow. This supersedes D33 only on the owner sign-in method; its self-registration and authorization boundaries remain. Customer authentication, owner phone verification for sensitive actions, and Super Admin authentication are unchanged.
+- **FOUNDER-APPROVED UPDATE (2026-11-25, D36):** Add Google OAuth as another owner sign-in and self-registration option, alongside D35 email magic links. Google OAuth creates an Auth identity when needed; it grants no owner role, venue membership, publication rights, or Super Admin access. Both methods return new owners to the application flow. Google provider credentials and redirect allow-list entries must be configured in Supabase before OAuth can work.
+- **FOUNDER-APPROVED UPDATE (2026-11-22, D34):** After authentication, the owner enters a full name and market-specific contact phone in the onboarding About You step. The authenticated email is already the account identity and is not repeated in that form. The trusted application submission stores the name in the existing `profiles.display_name` field atomically with the application; it does not grant membership or alter review/activation rules.
+- Phone verification/OTP for sensitive owner account actions. Payment-destination edits require fresh OTP when the audited `owner_payment_details_otp_required` runtime setting is enabled.
+- Adding/changing a booking payment destination requires **fresh OTP when that runtime setting is enabled**.
 - Changing owner phone normally verifies **old and new numbers**. If old phone is inaccessible, Super Admin handles documented identity/venue-relationship recovery; no email-only automatic bypass.
 - After approved phone change, invalidate other sessions, preserve newly verified current session and notify owner.
 - **APPROVED OTP safeguards:** 5-minute code lifetime; 5 incorrect attempts; 60-second resend interval; maximum 5 SMS per phone per hour plus IP/device safeguards. Verify delivery/provider compatibility in both markets.
+- **TEMPORARY FOUNDER DIRECTION (D39, 2026-12-01):** Until secure owner SMS/OTP is restored, Super Admin may publish an otherwise eligible field only after independently checking its payment destination and recording the explicit, audited, field-scoped manual exception. This does not verify the owner's phone. It does not change the separate owner payment-edit OTP runtime setting; Development read-back on 2026-12-01 showed that setting is false. Customer booking OTP and all other publication checks remain unchanged.
 - **APPROVED owner session:** 24-hour inactivity expiry; revoke on credential or security reset.
 - **PROPOSED UX:** Clear device/session list, sign-out-all action and security activity summary.
 
@@ -180,7 +185,7 @@ Customer → **venue owner** direct transfer. **Only the venue owner** verifies 
 | Scenario | Required behavior |
 |---|---|
 | Start more than 60 min away | Initial hold **15 min** |
-| Start 30–60 min away | Initial hold **5 min** |
+| Start 30–60 min away | Initial hold **15 min** (D38) |
 | Receipt registered after hold deadline | No resurrection; late-transfer case if money moved |
 | Timely receipt uploaded | Slot protected pending review |
 | Owner rejects receipt | Customer gets **30 min** to upload replacement; slot remains held |
@@ -574,7 +579,7 @@ Each test must validate server authority and owner-visible behavior. Tests marke
 | OWN-T14 | P0 | Owner review escalation triggers at earlier of 30min after upload/60min before start. |
 | OWN-T15 | P0 | Unreviewed receipt after match ends escalates; no auto-confirm/cancel. |
 | OWN-T16 | P0 | Rejected receipt retains slot for 30min, then releases if no valid replacement. |
-| OWN-T17 | P0 | Rejected-receipt expiry does not increment initial-hold abuse count. |
+| OWN-T17 | P0 | Expired customer holds do not trigger an account-level booking cooldown. |
 | OWN-T18 | P0 | Underpayment correction is 30min with at most two additional receipt attempts. |
 | OWN-T19 | P0 | Owner payment destination addition/change requires fresh OTP. |
 | OWN-T20 | P0 | Existing booking payment destination snapshot does not change after destination edit. |

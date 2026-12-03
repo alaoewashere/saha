@@ -10,6 +10,8 @@
 
 > **Codex:** Implement the approved founder business rules; this document's navigation, screen layout and component structure are **PROPOSED UX/TECH** until the founder approves this document. Financial, permission and booking changes must be enforced by trusted transactional backend operations, not browser controls. The newest founder decision supersedes older multi-pitch venue descriptions: **one physical football field = one independently listed and subscribed entity**. The legacy database name `venues` may identify one independent field, not a sports complex with child pitches. Never grant multiple fields a shared subscription.
 
+> **FOUNDER-APPROVED AUTH UPDATE (2026-11-20):** Super Admin login is email/password followed by one of three private reusable access codes. This supersedes the older TOTP/recovery-code text below. Codes are hashed server-side, bound to the exact authenticated user and Auth session, rate-limited, revocable, and never represented as AAL2. Session and single-active-admin rules remain in force.
+
 ---
 
 ## 1. Mission and MVP scope
@@ -30,7 +32,7 @@ The Super Admin dashboard is Saha's central operational control plane for indepe
 
 | ID | Route suggestion | Screen | Purpose |
 |---|---|---|---|
-| ADM-01 | `/admin/login` | Secure sign-in | Password, TOTP, recovery |
+| ADM-01 | `/admin/login` | Secure sign-in | Email/password, then one of three private access codes |
 | ADM-02 | `/admin` | Command center | KPI cards, alerts, escalations |
 | ADM-03 | `/admin/fields` | Football-field registry | Search, filter, inspect independent listings |
 | ADM-04 | `/admin/field-applications` | Onboarding approvals | Review new field applications |
@@ -61,16 +63,16 @@ The Super Admin dashboard is Saha's central operational control plane for indepe
 
 ## 3. Authentication and Super Admin security — APPROVED
 
-- Exactly **one active Super Admin** in MVP; authenticate with email/password **and mandatory TOTP MFA**. No password-only privileged session.
-- Provide **10 single-use recovery codes**, securely hashed at rest, revealed only on generation/regeneration. Regeneration invalidates old codes and is audited.
-- If all recovery factors are lost, only **documented identity-verified administrative recovery** may restore access; **no SMS/email-only MFA bypass**.
+- Exactly **one active Super Admin** in MVP; authenticate with email/password and one of exactly three high-entropy reusable access codes. No password-only privileged session.
+- Store only salted password-grade verifiers. Code authorization must be short-lived, bound to the authenticated user and current Auth session, rate-limited, audited, and revocable. Never represent it as Supabase AAL2 or TOTP.
+- Rotation invalidates previous codes and code-authorized sessions. If all codes are lost, only the documented identity-verified database-owner recovery procedure may reset code authorization; no email-only bypass.
 - Super Admin sessions expire after **15 minutes inactivity** and **12 hours absolute**; security resets revoke sessions.
 - Step-up verification for highly sensitive operations is **PROPOSED TECH**, with short reauthentication windows, and does not replace mandatory MFA.
 - Prevent account enumeration, rate-limit attempts, secure cookies, CSRF protections, origin checking, device/session logs and incident alerting.
 - OTP used for customer/owner actions: 5-minute validity, 5 incorrect attempts, 60-second resend cooldown, 5 SMS per phone per hour, plus IP/device rate limits.
 - Require server-side role check and current session assurance on every privileged mutation. Never trust browser-visible role or client-supplied market/field scope.
 
-**PROPOSED UX:** Security screen shows active sessions, last privileged operations, recovery code status, MFA regeneration with confirmation, and clear forced-logout effects.
+**PROPOSED UX:** Security screen supports access-code rotation and successor-code preparation with confirmation and clear forced-logout effects.
 
 ## 4. Command center — ADM-02
 
@@ -110,7 +112,9 @@ Two approved onboarding paths:
 - Proof of ownership or physical visit is **not mandatory for every applicant**; request extra evidence when warranted.
 - Approve/reject/request changes with reason, timestamp and reviewer.
 - Initial **free calendar month per field** starts on first publication, not draft creation. Re-publication and ownership transfer do not restart trial.
+- The first-publication approval action releases every current pitch photo after true-file-type, size and malware checks. The database commits the published field, trial and public photo metadata together; a failed scan, upload or release leaves the field unpublished.
 - Public browsing and booking only after publication and relevant entitlement checks.
+- **Temporary D39 publication exception:** While owner SMS/OTP is unavailable, an authenticated Super Admin must independently check the field's payment destination through a trusted source, explicitly attest, and record a non-sensitive reason in immutable audit history. An unverified owner phone always requires this current manual-check record for publication, regardless of the separate owner payment-edit OTP setting. That setting was false in Development read-back on 2026-12-01 and was not changed by D39. The phone stays unverified; active owner assignment, verified account, media scanning, listing, hours, market/city, duplicate and subscription/trial checks remain required. Customer booking OTP is unchanged.
 
 **PROPOSED:** Side-by-side listing preview and checklist, with independent publish action only after preconditions pass.
 
@@ -143,11 +147,11 @@ Two approved onboarding paths:
 **APPROVED:**
 - Bookable intervals are contiguous 1–3 hours in 60-minute aligned slots; no gap.
 - Minimum 30 minutes before start. Horizon through **end of 14th local calendar day ahead**.
-- Initial hold 15 minutes when start >60 minutes away; 5 minutes when start 30–60 minutes away.
+- Initial hold 15 minutes for every eligible start at least 30 minutes away (D38).
 - Timely uploaded/registered proof protects slot during owner review.
 - Rejected receipt retry: 30 minutes protected. Its expiry **does not** count toward 3 initial hold expiries.
 - Underpayment correction: 30 minutes, maximum **2 additional receipt attempts**, slot protected.
-- Three expired **initial holds** in rolling 24h cause 24h hold-creation restriction; Super Admin may override with reason/audit.
+- Expired initial holds do not trigger a customer booking restriction (D37); no Super Admin override is needed.
 - Manual reservations share same conflict-free inventory and subscription entitlement.
 - Repeated local hour shows distinct offset instances; nonexistent local time rejected; confirmed UTC instants preserved.
 
@@ -287,7 +291,7 @@ Two approved onboarding paths:
 
 ## 18. Restrictions, abuse and safety — ADM-20
 
-- Three expired **initial** holds in rolling 24h trigger 24h customer hold-creation restriction; admin override requires reason/audit. Rejected-receipt retry timeout is excluded.
+- Expired initial holds do not trigger a customer booking restriction (D37). Evidence-based fraud restrictions remain separately reviewed and reasoned.
 - Unpaid refund after approved 24h obligation may block **new bookings on affected field only**.
 - Expired subscription after grace blocks new app/manual bookings for **that field**.
 - Suspended field owner cannot edit restricted field details or take new bookings, but can view history and handle refunds/disputes.
@@ -337,7 +341,7 @@ Two approved onboarding paths:
 - Customer discount code scope, funding, expiry and consent management.
 - Legal/tax/invoicing/retention/transfer settings must be **market-specific** and cannot be claimed legally complete before qualified local review.
 
-**Not approved for arbitrary admin editing without change control:** fundamental 3h refund cutoff, 15/5min holds, 30min retry, 14-day booking horizon, one successful reschedule, 50% deposit, mandatory MFA and core payment authority. Treat these as versioned product policies; any change needs founder decision and migration/test updates.
+**Not approved for arbitrary admin editing without change control:** fundamental 3h refund cutoff, 15min holds (D38), 30min retry, 14-day booking horizon, one successful reschedule, 50% deposit, privileged access controls and core payment authority. Treat these as versioned product policies; any change needs founder decision and migration/test updates.
 
 ## 22. Reports, financial reconciliation and exports — ADM-22
 
@@ -456,18 +460,18 @@ apps/admin-web/
 
 | ID | Priority | Expected result |
 |---|---|---|
-| ADM-T01 | P0 | Super Admin cannot enter privileged dashboard without password and TOTP/recovery code. |
-| ADM-T02 | P0 | Ten recovery codes are single-use; regenerated codes invalidate old ones. |
-| ADM-T03 | P0 | Lost MFA recovery never uses SMS/email-only bypass. |
+| ADM-T01 | P0 | Super Admin cannot enter privileged dashboard without password and one valid private access code. |
+| ADM-T02 | P0 | Wrong, throttled, expired, revoked, rotated, or other-session codes do not authorize access. |
+| ADM-T03 | P0 | Code recovery requires documented identity verification and privileged audited recovery; no email-only bypass. |
 | ADM-T04 | P0 | Session expires at 15min inactivity or 12h absolute. |
 | ADM-T05 | P0 | Owner cannot access Super Admin routes/API even by direct URL. |
 | ADM-T06 | P0 | One owner can manage three independent fields, each with a separate subscription. |
 | ADM-T07 | P0 | Field A renewal never activates field B. |
 | ADM-T08 | P0 | Field A expired after grace blocks only its new app/manual bookings. |
-| ADM-T09 | P0 | Application approval publishes one independent field and starts its one-time trial. |
+| ADM-T09 | P0 | Application approval publishes one independent field, releases every current photo after file/security checks, and starts its one-time trial atomically; any failed photo check/release leaves the field unpublished. |
 | ADM-T10 | P0 | Re-publication or ownership transfer never restarts trial. |
 | ADM-T11 | P0 | Field name/address/map edit remains pending until admin approval. |
-| ADM-T12 | P0 | Owner photo publication follows scan; video requires admin approval. |
+| ADM-T12 | P0 | First publication releases every current photo after scan; later photo changes follow the release flow; video requires admin approval. |
 | ADM-T13 | P0 | Upload limits/real type/malware scan reject invalid evidence/media. |
 | ADM-T14 | P0 | Super Admin subscription approval requires actual Saha funds verified, not proof alone. |
 | ADM-T15 | P0 | Subscription price defaults are 30,000 IQD/1,250 TRY per field with audited override. |
@@ -479,7 +483,7 @@ apps/admin-web/
 | ADM-T21 | P0 | Receipt still unresolved after match end is escalated, never auto-confirmed/cancelled. |
 | ADM-T22 | P0 | Rejected proof retry is 30min and expiry excluded from initial-hold restriction count. |
 | ADM-T23 | P0 | Underpayment correction is 30min, max 2 additional receipt attempts. |
-| ADM-T24 | P0 | Three expired initial holds in 24h trigger 24h restriction, admin override audited. |
+| ADM-T24 | P0 | Three expired initial holds do not block new booking creation after the customer has no active booking. |
 | ADM-T25 | P0 | No overlapping app/manual/hold/reschedule slot claims for same field. |
 | ADM-T26 | P0 | Exceptional paid booking cancellation requires admin reason/evidence and refund handling. |
 | ADM-T27 | P0 | 3h customer cancellation cutoff refunds actual verified customer payment. |

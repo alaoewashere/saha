@@ -38,10 +38,10 @@ Specify the business invariants, state transitions, time limits, authority bound
 | INV-05 | Customer may browse without login; OTP verification is required to complete a booking. | APPROVED |
 | INV-06 | Bookable durations are contiguous **1, 2 or 3 hours**, aligned to whole-hour starts; no buffer. | APPROVED |
 | INV-07 | Bookable horizon is **14 days**, with minimum **30 minutes** before start. | APPROVED |
-| INV-08 | Initial hold lasts **15 min** when match start is more than 60 min away; **5 min** when match starts in 30–60 min. | APPROVED |
+| INV-08 | Initial hold lasts **15 min** for every eligible match start at least 30 min away (D38 supersedes the former shortened near-start hold). | APPROVED |
 | INV-09 | Initial hold is protected beyond initial deadline only when the receipt upload is successfully registered by the server before deadline. | APPROVED |
 | INV-10 | After owner rejects receipt, protect slot for **30 min** for replacement; then cancel/release if none uploaded. | APPROVED |
-| INV-11 | One active initial hold per customer; 3 expired holds in rolling 24 h cause 24 h hold-creation restriction, with reasoned Super Admin override. | APPROVED |
+| INV-11 | A customer may have only one active booking at a time. Expired holds do not cause an account-level booking restriction (D37). | APPROVED |
 | INV-12 | Cancellation at least **3 hours** before start qualifies for full refund of **actual amount paid**; later cancellation generally nonrefundable except approved exceptions. | APPROVED |
 | INV-13 | At most one **successful** reschedule per booking; one active request; request at least 3 h before original start; owner response window **30 min**. | APPROVED |
 | INV-14 | Original booking remains protected until new time is approved; failed/expired reschedule cannot silently remove it. | APPROVED |
@@ -143,7 +143,7 @@ Additional exceptional states: `ESCALATED`, `ADMIN_ADJUDICATED`, `CLOSED`. These
 |---|---|---|---|
 | Available → Initial hold | Verified customer | Lead time, duration, subscription/restriction and no collision; 1 active hold rule | Price/destination snapshot, expiry, operation ID |
 | Initial hold → Receipt review | Customer receipt registered | Server receives full upload before deadline | Keep interval reserved; notify owner |
-| Initial hold → Expired | Scheduled job or next transaction | Deadline elapsed; no timely registered receipt | Release interval; count expiry toward abuse restriction |
+| Initial hold → Expired | Scheduled job or next transaction | Deadline elapsed; no timely registered receipt | Release interval; retain expiry event for history only |
 | Receipt review → Retry | Owner rejects | Reason mandatory | 30-min deadline, customer notification |
 | Retry → Receipt review | Customer submits replacement | Server receipt time before retry deadline | Keep reserved; append receipt history |
 | Retry → Expired | Scheduled job | Deadline elapsed without replacement | Release interval; financial case if money reportedly sent |
@@ -167,7 +167,7 @@ Before issuing a hold:
 5. Start aligned to whole hour; duration 1–3 consecutive hours.
 6. Start at least 30 minutes from authoritative current time, and within 14-day horizon.
 7. No overlapping live hold, confirmed app booking, manual booking or pending reschedule candidate.
-8. Customer has no other active initial hold and no active hold-abuse restriction.
+8. Customer has no other active booking.
 9. Transfer destination enabled at hold creation and selected from venue-owned configured destinations.
 
 ## 6.2 Transaction boundary — DESIGN PROPOSAL
@@ -185,11 +185,10 @@ Before issuing a hold:
 
 **Recommended DB model:** A single canonical `pitch_time_claims` table with `(pitch_id, tstzrange(start_at,end_at,'[)'))` and an exclusion constraint for active claims. When a claim is released, transition it out of the active constraint or remove the active claim while retaining immutable history. Reschedule candidates also acquire time claims. Confirmed booking conversion changes claim ownership without releasing it between transactions.
 
-## 6.3 Hold abuse
-- Count expired initial holds in rolling 24 h. On third expiry, block new initial holds for 24 h.
-- Restriction is account-based, server-side, and audited.
-- Super Admin can lift/override with recorded reason.
-- **OPEN:** Whether retry-window expiry counts as an “expired hold” for the three-expiry restriction; safest default is not to silently decide.
+## 6.3 Expired holds
+- Expired initial holds release their slot and do not block future booking creation once the customer has no active booking (D37).
+- Retain expiry events for operational history and analytics; do not use them to impose a customer cooldown.
+- Evidence-based fraud restrictions remain a separate Super Admin-reviewed process with a recorded reason.
 
 # 7. Receipt submission and owner review
 
@@ -374,7 +373,7 @@ A suspended pitch cannot have ordinary pitch information edited by owner, but ca
 | Receipt rejected | Reason + 30-min retry countdown | Recorded | — |
 | Receipt review overdue | Under-review status | Reminder | Escalate at earlier 30 min post-upload / 60 min pre-match |
 | Booking confirmed | Confirmation + pitch/contact/map | Confirmed status | — |
-| Initial/retry hold expired | Expiration notice | Slot freed | Abuse threshold if reached |
+| Initial/retry hold expired | Expiration notice | Slot freed | No account-level booking cooldown |
 | Reschedule requested | Pending status | Action required within 30 min | Escalation if dispute |
 | Reschedule approved/rejected | Updated booking or original retained | Status | — |
 | Cancellation/refund | Amount and case status | Action + deadline | Overdue/disputed escalation |
@@ -442,7 +441,7 @@ These are *illustrative operations*, not approved API signatures:
 | AT-10 | Owner rejects receipt; replacement uploaded within 30m | Review resumes; same slot protected |
 | AT-11 | Owner rejects receipt; no replacement in 30m | Cancel/release |
 | AT-12 | Receipt upload but owner never verifies money | Never confirm automatically |
-| AT-13 | Customer 3 expired initial holds within rolling 24h | 24-h hold block, override audited |
+| AT-13 | Customer has 3 expired initial holds within rolling 24h and no active booking | New booking hold is allowed when the selected slot is otherwise eligible |
 | AT-14 | Customer chooses 50% deposit with promo code | Promo removed; original price restored |
 | AT-15 | Customer chooses 100% and promo reduces payable to zero | Reject code/booking combination |
 | AT-16 | Underpayment verified | No booking confirmation; request difference; timeout OPEN |
@@ -478,7 +477,6 @@ These are *illustrative operations*, not approved API signatures:
 | ID | Open issue | Why it matters | Proposed owner |
 |---|---|---|---|
 | OPEN-BPE-01 | Time limit and maximum retry count for **verified underpayment** while the slot is held | Otherwise potentially indefinite protected time | Founder |
-| OPEN-BPE-02 | Whether a rejected-receipt retry expiry counts toward 3 expired initial holds | Anti-abuse correctness | Founder |
 | OPEN-BPE-03 | How to handle a reschedule with **price difference**: duration of payment hold and approval conditions | Avoid unpaid slot transfer | Founder |
 | OPEN-BPE-04 | How promo discount behaves when a discounted confirmed booking is rescheduled | Coupon/accounting integrity | Founder |
 | OPEN-BPE-05 | Exact rounding for 50% deposit where price is not evenly divisible in smallest unit | Financial reconciliation | Finance/Product |

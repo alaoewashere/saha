@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SAHA – Field owner</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>">
+<style>
+:root{--bg:#F1F5F2;--panel:#FFFFFF;--card:#EAF2ED;--ink:#10201A;--sub:#51665C;--line:#D5E2DA;--g:#0E7F47;--gb:#16A35E;--onG:#FFFFFF;--warn:#B45309;--bad:#B42318;--ok:#0E7F47;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A100E;--panel:#111A16;--card:#18241F;--ink:#EEF5F1;--sub:#A3B5AB;--line:#24352D;--g:#2BD27C;--gb:#1DB868;--onG:#06140D;--warn:#F5B452;--bad:#FF8A7A;--ok:#2BD27C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A100E;--panel:#111A16;--card:#18241F;--ink:#EEF5F1;--sub:#A3B5AB;--line:#24352D;--g:#2BD27C;--gb:#1DB868;--onG:#06140D;--warn:#F5B452;--bad:#FF8A7A;--ok:#2BD27C;color-scheme:dark}
+html,body{height:100%;margin:0}
+*,*:before,*:after{box-sizing:inherit}
+body{background:var(--bg);color:var(--ink);font:19px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;display:flex}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+nav{width:236px;padding:22px 14px;display:flex;flex-direction:column;gap:6px;flex:none}
+.logo{display:flex;align-items:center;gap:12px;padding:4px 12px 22px;font-weight:800;font-size:24px;letter-spacing:.04em}
+.logo i{width:44px;height:44px;border-radius:14px;background:var(--gb);display:grid;place-items:center;font-style:normal;font-size:24px}
+.nb{display:flex;align-items:center;gap:14px;padding:16px 16px;border-radius:22px;font-weight:600;color:var(--sub);text-align:left;transition:background .25s,color .25s}
+.nb svg{width:26px;height:26px;flex:none}
+.nb:hover{background:var(--card)}
+.nb.on{background:var(--g);color:var(--onG)}
+.nb .dot{margin-left:auto;min-width:26px;height:26px;border-radius:13px;background:var(--warn);color:#fff;font-size:15px;display:grid;place-items:center;font-weight:700}
+main{flex:1;min-width:0;margin:14px 14px 14px 0;background:var(--panel);border-radius:36px;overflow:auto;padding:30px 40px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+header h1{font-size:34px;line-height:1.15;margin:0;font-weight:800}
+header p{margin:4px 0 0;color:var(--sub)}
+.tools{display:flex;gap:10px}
+.ic{width:52px;height:52px;border-radius:26px;background:var(--card);display:grid;place-items:center;font-size:21px;transition:transform .2s}
+.ic:active{transform:scale(.92)}
+.pg{animation:in .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{background:var(--g);color:var(--onG);border-radius:34px;padding:34px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.hero h2{margin:0;font-size:30px;line-height:1.2;max-width:420px}
+.hero p{margin:6px 0 0;opacity:.85}
+.big{background:var(--onG);color:var(--g);border-radius:30px;padding:18px 30px;font-weight:800;font-size:20px;transition:transform .2s}
+.big:hover{transform:scale(1.04)}
+.go{background:var(--g);color:var(--onG);border-radius:30px;padding:18px 30px;font-weight:800;font-size:20px;min-height:60px}
+.alt{background:var(--card);border-radius:30px;padding:18px 30px;font-weight:700;font-size:20px;min-height:60px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.c{background:var(--card);border-radius:30px;padding:26px}
+.c h3{margin:0 0 4px;font-size:20px;color:var(--sub);font-weight:600}
+.num{font-size:42px;font-weight:800;line-height:1.1}
+h2.s{font-size:24px;margin:30px 0 14px}
+.li{display:flex;align-items:center;gap:18px;padding:18px 8px;border-bottom:1px solid var(--line);width:100%;text-align:left;border-radius:0}
+button.li:hover{background:var(--card);border-radius:20px}
+.li b{min-width:92px;font-size:21px}
+.li span{flex:1}
+.st{font-weight:700}
+.ok{color:var(--ok)}.wn{color:var(--warn)}.bd{color:var(--bad)}.mu{color:var(--sub)}
+.days{display:flex;gap:10px;overflow:auto;padding-bottom:6px;margin-bottom:10px}
+.d{flex:none;min-width:84px;padding:14px 10px;border-radius:24px;background:var(--card);text-align:center;font-weight:700;transition:all .25s}
+.d small{display:block;font-weight:500;color:var(--sub)}
+.d.on{background:var(--g);color:var(--onG)}.d.on small{color:var(--onG)}
+.rc{border-radius:28px;background:#F7F4EC;color:#222;padding:22px;max-width:330px;font:15px/1.7 ui-monospace,Menlo,monospace;margin:0 0 22px;transform:rotate(-1.2deg)}
+.rc hr{border:0;border-top:2px dashed #bbb;margin:10px 0}
+.q{font-size:28px;font-weight:800;margin:0 0 18px}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.chip{padding:14px 22px;border-radius:26px;background:var(--card);font-weight:600;transition:all .2s;min-height:52px}
+.chip.on{background:var(--g);color:var(--onG)}
+input{font:inherit;color:inherit;background:var(--card);border:2px solid transparent;border-radius:24px;padding:16px 22px;width:100%;max-width:360px;min-height:58px}
+input:focus{border-color:var(--g);outline:0}
+.chk{width:120px;height:120px;display:block;margin:10px 0 18px}
+.chk circle{fill:none;stroke:var(--g);stroke-width:6;stroke-dasharray:340;stroke-dashoffset:340;animation:dr .6s ease forwards}
+.chk path{fill:none;stroke:var(--g);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:dr .4s .5s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.step{display:flex;align-items:center;gap:14px}
+.step button{width:56px;height:56px;border-radius:28px;background:var(--card);font-size:28px;font-weight:700}
+.step button:active{transform:scale(.9)}
+.step output{min-width:150px;text-align:center;font-size:26px;font-weight:800}
+.fr{padding:24px 0;border-bottom:1px solid var(--line)}
+.fr h3{margin:0 0 12px;font-size:21px}
+.bars{display:flex;align-items:flex-end;gap:14px;height:190px;margin:18px 0 6px}
+.bars div{flex:1;background:var(--g);border-radius:16px 16px 6px 6px;min-height:8px;transform-origin:bottom;animation:gr .8s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes gr{from{transform:scaleY(0)}}
+.lab{display:flex;gap:14px;color:var(--sub)}.lab span{flex:1;text-align:center}
+.save{position:sticky;bottom:10px;background:var(--ink);color:var(--bg);border-radius:30px;padding:16px 16px 16px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;animation:in .35s}
+.save .go{padding:12px 24px;min-height:50px}
+#sh{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:5}
+#sh.on{display:flex}
+#sh>div{background:var(--panel);border-radius:36px 36px 0 0;padding:30px;width:min(560px,100%);animation:up .35s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+@keyframes up{from{transform:translateY(100%)}}
+#sh h2{margin:0 0 6px;font-size:28px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:16px 28px;border-radius:30px;font-weight:700;opacity:0;transition:all .35s;z-index:9;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+[dir=rtl] .nb,[dir=rtl] .li,[dir=rtl] .d{text-align:right}[dir=rtl] .nb .dot{margin-left:0;margin-right:auto}[dir=rtl] .rc{direction:ltr;text-align:left}
+@media (max-width:820px){
+body{flex-direction:column-reverse}
+nav{width:100%;flex-direction:row;padding:6px 8px;background:var(--panel);justify-content:space-around;gap:2px}
+.logo{display:none}
+.nb{flex-direction:column;gap:2px;padding:8px 4px;font-size:13px;border-radius:20px;flex:1;align-items:center;text-align:center}
+.nb .dot{position:absolute;margin:0;transform:translate(16px,-10px);min-width:22px;height:22px;font-size:13px}
+.nb{position:relative}
+main{margin:8px 8px 0;padding:22px 20px 40px;border-radius:30px}
+header h1{font-size:27px}
+.row2{grid-template-columns:1fr}
+.hero{padding:26px}
+#toast{bottom:110px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Main"></nav>
+<main id="m"></main>
+<div id="sh" role="dialog" aria-modal="true"><div id="shc"></div></div>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const I={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',rec:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',fld:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3"/>',mon:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 11h18"/>',mor:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const tabs=[['home','Home','home'],['bookings','Bookings','cal'],['receipts','Payments','rec'],['field','My field','fld'],['money','Money','mon'],['more','More','mor']];
+const S={page:'home',day:0,hours:{},names:{'1-18':'Ahmed K.','1-20':'Team Baghdad','0-19':'Yousif','2-21':'Karrar'},queue:[{n:'Ahmed K.',t:'Tomorrow, 6 PM',a:5000},{n:'Team Baghdad',t:'Tomorrow, 8 PM',a:5000}],sub:null,lang:'en',photos:3,chg:[{n:'Karrar',f:'Today, 9 PM',to:'Tomorrow, 9 PM'}],step:'ask',price:10000,open:8,close:23,fac:['Toilets','Snacks & drinks','Wi-Fi'],dirty:false,reason:null};
+const FAC=['Artificial turf','Floodlights','Toilets','Changing rooms','Snacks & drinks','Wi-Fi','Parking','Showers'];
+const nf=n=>n.toLocaleString('en-US');
+const hr=h=>{const x=h%12||12;return x+(h<12||h==24?' AM':' PM')};
+const dayName=i=>{const d=new Date(2026,10,28+i);return[i?d.toLocaleDateString('en-GB',{weekday:'short'}):'Today',d.getDate()]};
+function toast(t){const e=$('#toast');e.textContent=(S.lang=='ar'?AR[t]:S.lang=='tr'?TR[t]:0)||t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function sheet(h){$('#shc').innerHTML=h;tr();$('#sh').classList.add('on')}
+function closeSheet(){$('#sh').classList.remove('on')}
+$('#sh').onclick=e=>{if(e.target.id=='sh')closeSheet()};
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeSheet()});
+const AR={'If it ends, you have 3 more days to pay.':'إذا انتهى، لديك 3 أيام إضافية للدفع.','View receipt':'عرض الإيصال','Opening receipt':'جارٍ فتح الإيصال','Bank transfer':'تحويل بنكي','Home':'الرئيسية','Bookings':'الحجوزات','Payments':'الدفعات','My field':'ملعبي','Money':'الأموال','More':'المزيد','Good evening, Omar':'مساء الخير، عمر','Saturday, 28 November':'السبت، 28 تشرين الثاني','Check payments':'راجع الدفعات','Everything is up to date':'كل شيء محدّث','Check your bank, then tell us if the money arrived.':'تحقق من حسابك البنكي ثم أخبرنا إن وصل المبلغ.','Nothing waiting for you. Enjoy your evening.':'لا شيء بانتظارك. أمسية سعيدة.','Received this month':'المستلم هذا الشهر','Games in the next 7 days':'مباريات الأيام السبعة القادمة','Today':'اليوم','Your field':'ملعبك','Published':'منشور','Paid':'مدفوع','Waiting for payment':'بانتظار الدفع','Open for booking':'متاح للحجز','Free':'متاح','Tap to add':'اضغط للإضافة','Closed':'مغلق','Closed by you':'أغلقته أنت','Tap an hour to add a booking or close it.':'اضغط على ساعة لإضافة حجز أو إغلاقها.','Did the money arrive in your bank account?':'هل وصل المبلغ إلى حسابك البنكي؟','Yes, it arrived':'نعم، وصل','No, it did not':'لا، لم يصل','How much did you receive?':'كم المبلغ الذي استلمته؟','Confirm payment':'تأكيد الدفع','Back':'رجوع','What was wrong?':'ما المشكلة؟','Money did not arrive':'المبلغ لم يصل','Wrong amount':'المبلغ غير صحيح','Receipt is not clear':'الإيصال غير واضح','Ask for a new receipt':'اطلب إيصالاً جديداً','Booking confirmed':'تم تأكيد الحجز','All payments are checked':'تمت مراجعة كل الدفعات','Receipts customers send you.':'الإيصالات التي يرسلها لك الزبائن.','New receipts will appear here.':'ستظهر الإيصالات الجديدة هنا.','Change what players see. Nothing is saved until you press Save.':'غيّر ما يراه اللاعبون. لا يُحفظ شيء حتى تضغط حفظ.','Price for one hour':'سعر الساعة','Opens at':'يفتح الساعة','Closes at':'يغلق الساعة','Photos':'الصور','+ Add':'+ إضافة','Players need at least 3 photos.':'يحتاج اللاعبون إلى 3 صور على الأقل.','What your field has':'ما يتوفر في ملعبك','Artificial turf':'عشب صناعي','Floodlights':'إنارة','Toilets':'مرافق صحية','Changing rooms':'غرف تبديل','Snacks & drinks':'مأكولات ومشروبات','Parking':'موقف سيارات','Showers':'دشّات','Where customers send money':'أين يحوّل الزبائن المال','Change account':'تغيير الحساب','Save':'حفظ','You have unsaved changes':'لديك تغييرات غير محفوظة','Payments you confirmed.':'الدفعات التي أكدتها.','This week':'هذا الأسبوع','Your subscription':'اشتراكك','a month':'شهرياً','Free trial · 12 days left':'تجربة مجانية · 12 يوماً متبقية','Pay for next month':'ادفع للشهر القادم','Add booking':'إضافة حجز','Close this hour':'إغلاق هذه الساعة','Open it again':'فتحها مجدداً','Close':'إغلاق','This hour is free.':'هذه الساعة متاحة.','You closed this hour.':'أغلقت هذه الساعة.','Paid and confirmed':'مدفوع ومؤكد','To cancel a paid booking, contact SAHA support.':'لإلغاء حجز مدفوع تواصل مع دعم ساها.','Customers':'الزبائن','People who booked your field.':'الأشخاص الذين حجزوا ملعبك.','Booking changes':'تغييرات الحجز','Notifications':'الإشعارات','Settings and support':'الإعدادات والدعم','People who booked':'من حجزوا','Accept':'قبول','Decline':'رفض','No changes waiting':'لا توجد تغييرات بانتظارك','No price difference.':'لا يوجد فرق في السعر.','Language':'اللغة','Call SAHA support':'اتصل بدعم ساها','Sign out':'تسجيل الخروج','A new receipt is waiting':'إيصال جديد بانتظارك','A customer asked to move a game':'زبون طلب تغيير موعد مباراة','Your free trial ends in 12 days':'تنتهي تجربتك المجانية بعد 12 يوماً','Sun':'أحد','Mon':'اثنين','Tue':'ثلاثاء','Wed':'أربعاء','Thu':'خميس','Fri':'جمعة','Sat':'سبت','Saved':'تم الحفظ','Booking added':'تمت إضافة الحجز','Hour closed':'تم إغلاق الساعة','Hour opened':'تم فتح الساعة','Customer is told right now':'تم إبلاغ الزبون الآن','Customer asked to upload again':'طُلب من الزبون رفع إيصال جديد','Customer told':'تم إبلاغ الزبون'};
+function tr(){if(S.lang=='en')return;const tk=S.lang=='tr';['#m','#nav','#shc'].forEach(s=>{const w=document.createTreeWalker($(s),4);let n;while(n=w.nextNode()){const v=n.nodeValue.trim();if(!v)continue;let r=(tk?TR:AR)[v],m;if(!r&&tk)r=trT(v);if(!r&&!tk){if(m=v.match(/^(\d+) payments? needs? your check$/))r=m[1]+' دفعات تحتاج مراجعتك';else if(m=v.match(/^(\d+) waiting$/))r=m[1]+' بانتظارك';else if(m=v.match(/^(\d+) games$/))r=m[1]+' مباريات';else if(m=v.match(/^(.+) · paid$/))r=m[1]+' · مدفوع';else if(/ (AM|PM)/.test(v))r=v.replace(/ AM/g,' ص').replace(/ PM/g,' م')}if(r)n.nodeValue=n.nodeValue.replace(v,r)}})}
+const TR={'If it ends, you have 3 more days to pay.':'Biterse, ödemek için 3 gününüz daha var.','View receipt':'Dekontu göster','Opening receipt':'Dekont açılıyor','Bank transfer':'Banka havalesi','Home':'Ana sayfa','Bookings':'Rezervasyonlar','Payments':'Ödemeler','My field':'Saham','Money':'Para','More':'Daha fazla','Good evening, Omar':'İyi akşamlar, Omar','Saturday, 28 November':'Cumartesi, 28 Kasım','Check payments':'Ödemeleri kontrol et','Everything is up to date':'Her şey güncel','Check your bank, then tell us if the money arrived.':'Bankanızı kontrol edin, sonra paranın gelip gelmediğini söyleyin.','Nothing waiting for you. Enjoy your evening.':'Sizi bekleyen bir şey yok. İyi akşamlar.','Received this month':'Bu ay alınan','Games in the next 7 days':'Önümüzdeki 7 günün maçları','Today':'Bugün','Your field':'Sahanız','Published':'Yayında','Paid':'Ödendi','Waiting for payment':'Ödeme bekleniyor','Open for booking':'Rezervasyona açık','Free':'Boş','Tap to add':'Eklemek için dokunun','Closed':'Kapalı','Closed by you':'Sizin kapattığınız','Tap an hour to add a booking or close it.':'Rezervasyon eklemek veya saati kapatmak için bir saate dokunun.','Did the money arrive in your bank account?':'Para banka hesabınıza geldi mi?','Yes, it arrived':'Evet, geldi','No, it did not':'Hayır, gelmedi','How much did you receive?':'Ne kadar aldınız?','Confirm payment':'Ödemeyi onayla','Back':'Geri','What was wrong?':'Sorun neydi?','Money did not arrive':'Para gelmedi','Wrong amount':'Tutar yanlış','Receipt is not clear':'Dekont net değil','Ask for a new receipt':'Yeni dekont iste','Booking confirmed':'Rezervasyon onaylandı','All payments are checked':'Tüm ödemeler kontrol edildi','Receipts customers send you.':'Müşterilerin size gönderdiği dekontlar.','New receipts will appear here.':'Yeni dekontlar burada görünecek.','Change what players see. Nothing is saved until you press Save.':'Oyuncuların gördüğünü değiştirin. Kaydet’e basana kadar hiçbir şey kaydedilmez.','Price for one hour':'Bir saatlik ücret','Opens at':'Açılış saati','Closes at':'Kapanış saati','Photos':'Fotoğraflar','+ Add':'+ Ekle','Players need at least 3 photos.':'Oyuncular için en az 3 fotoğraf gerekir.','What your field has':'Sahanızda neler var','Artificial turf':'Yapay çim','Floodlights':'Aydınlatma','Toilets':'Tuvalet','Changing rooms':'Soyunma odası','Snacks & drinks':'Atıştırmalık ve içecek','Parking':'Otopark','Showers':'Duş','Where customers send money':'Müşteriler parayı nereye gönderir','Change account':'Hesabı değiştir','Save':'Kaydet','You have unsaved changes':'Kaydedilmemiş değişiklikleriniz var','Payments you confirmed.':'Onayladığınız ödemeler.','This week':'Bu hafta','Your subscription':'Aboneliğiniz','a month':'aylık','Free trial · 12 days left':'Ücretsiz deneme · 12 gün kaldı','Pay for next month':'Gelecek ayı öde','Add booking':'Rezervasyon ekle','Close this hour':'Bu saati kapat','Open it again':'Tekrar aç','Close':'Kapat','This hour is free.':'Bu saat boş.','You closed this hour.':'Bu saati siz kapattınız.','Paid and confirmed':'Ödendi ve onaylandı','To cancel a paid booking, contact SAHA support.':'Ödenmiş rezervasyonu iptal etmek için SAHA desteğiyle iletişime geçin.','Customers':'Müşteriler','People who booked your field.':'Sahanızı kiralayan kişiler.','Booking changes':'Rezervasyon değişiklikleri','Notifications':'Bildirimler','Settings and support':'Ayarlar ve destek','People who booked':'Kiralayanlar','Accept':'Kabul et','Decline':'Reddet','No changes waiting':'Bekleyen değişiklik yok','No price difference.':'Fiyat farkı yok.','Language':'Dil','Call SAHA support':'SAHA desteğini ara','Sign out':'Çıkış yap','A new receipt is waiting':'Yeni bir dekont bekliyor','A customer asked to move a game':'Bir müşteri maç saatini değiştirmek istedi','Your free trial ends in 12 days':'Ücretsiz denemeniz 12 gün sonra bitiyor','Sun':'Paz','Mon':'Pzt','Tue':'Sal','Wed':'Çar','Thu':'Per','Fri':'Cum','Sat':'Cmt','Saved':'Kaydedildi','Booking added':'Rezervasyon eklendi','Hour closed':'Saat kapatıldı','Hour opened':'Saat açıldı','Customer is told right now':'Müşteriye hemen bildirildi','Customer asked to upload again':'Müşteriden yeni dekont istendi','Customer told':'Müşteriye bildirildi'};
+function trT(v){let m;if(m=v.match(/^(\d+) payments? needs? your check$/))return m[1]+' ödeme kontrolünüzü bekliyor';if(m=v.match(/^(\d+) waiting$/))return m[1]+' bekliyor';if(m=v.match(/^(\d+) games$/))return m[1]+' maç';if(m=v.match(/^(.+) · paid$/))return m[1]+' · ödendi';if(/ (AM|PM)/.test(v))return v.replace(/(\d+)(?::(\d+))? (AM|PM)/g,(a,h,mi,p)=>String((+h%12)+(p=='PM'?12:0)).padStart(2,'0')+':'+(mi||'00'))}
+function lang(l){S.lang=typeof l=='string'?l:{en:'ar',ar:'tr',tr:'en'}[S.lang];document.documentElement.dir=S.lang=='ar'?'rtl':'ltr';document.documentElement.lang=S.lang;draw()}
+function go(p){S.page=p;S.sub=null;draw()}
+function head(t,sub){return`<header><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="tools"><button class="ic" aria-label="Language" onclick="lang()">${{en:'ع',ar:'TR',tr:'EN'}[S.lang]}</button><button class="ic" aria-label="Change theme" onclick="theme()">◐</button><button class="ic" aria-label="Alerts" onclick="S.page='more';S.sub='notes';draw()">🔔</button></div></header>`}
+function theme(){const r=document.documentElement,d=matchMedia('(prefers-color-scheme:dark)').matches;const cur=r.dataset.theme||(d?'dark':'light');r.dataset.theme=cur=='dark'?'light':'dark'}
+function drawNav(){$('#nav').innerHTML=`<div class="logo"><i>⚽</i>SAHA</div>`+tabs.map(([k,l,i])=>`<button class="nb ${S.page==k?'on':''}" onclick="go('${k}')" ${S.page==k?'aria-current="page"':''}>${svg(I[i])}${l}${k=='receipts'&&S.queue.length?`<span class="dot">${S.queue.length}</span>`:''}</button>`).join('')}
+function slotState(d,h){const k=d+'-'+h;if(S.hours[k]=='closed')return['Closed by you','mu'];if(S.names[k])return[S.names[k]+' · paid','ok'];if(h<S.open||h>=S.close)return['Closed','mu'];return['Free','mu']}
+const P={
+home(){const n=S.queue.length;return head('Good evening, Omar','Saturday, 28 November')+`<div class="hero"><div><h2>${n?`${n} payment${n>1?'s need':' needs'} your check`:'Everything is up to date'}</h2><p>${n?'Check your bank, then tell us if the money arrived.':'Nothing waiting for you. Enjoy your evening.'}</p></div>${n?`<button class="big" onclick="go('receipts')">Check payments</button>`:''}</div>
+<div class="row2"><div class="c"><h3>Received this month</h3><div class="num">IQD <span data-n="10000">0</span></div></div><div class="c"><h3>Games in the next 7 days</h3><div class="num"><span data-n="4">0</span> bookings</div></div></div>
+<h2 class="s">Today</h2>${[['6:00 PM','Yousif','Paid','ok'],['7:00 PM','Free','Open for booking','mu'],['9:00 PM','Karrar','Waiting for payment','wn']].map(r=>`<button class="li" onclick="go('bookings')"><b>${r[0]}</b><span>${r[1]}</span><span class="st ${r[3]}" style="flex:none">${r[2]}</span></button>`).join('')}
+<h2 class="s">Your field</h2><button class="li" onclick="go('field')"><b style="min-width:0">Traforrd Bernabeu</b><span class="mu">Open ${hr(S.open)} – ${hr(S.close)} · IQD ${nf(S.price)} per hour</span><span class="st ok" style="flex:none">Published</span></button>`},
+bookings(){const rows=[];for(let h=8;h<24;h++){const[t,c]=slotState(S.day,h);rows.push(`<button class="li" onclick="slot(${h})"><b>${hr(h)}</b><span class="st ${c}">${t}</span><span class="mu" style="flex:none">${t=='Free'?'Tap to add':''}</span></button>`)}
+return head('Bookings','Tap an hour to add a booking or close it.')+`<div class="days">${[0,1,2,3,4,5,6].map(i=>{const[a,b]=dayName(i);return`<button class="d ${S.day==i?'on':''}" onclick="S.day=${i};draw()">${a}<small>${b}</small></button>`}).join('')}</div>`+rows.join('')},
+receipts(){if(!S.queue.length)return head('Payments','Receipts customers send you.')+`<div class="pg"><svg class="chk" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><path d="M36 62l16 16 32-34"/></svg><div class="q">All payments are checked</div><p class="mu">New receipts will appear here.</p></div>`;
+const r=S.queue[0];let body='';
+if(S.step=='ask')body=`<div class="q">Did the money arrive in your bank account?</div><div class="btns"><button class="go" onclick="S.step='yes';draw()">Yes, it arrived</button><button class="alt" onclick="S.step='no';draw()">No, it did not</button></div>`;
+if(S.step=='yes')body=`<div class="q">How much did you receive?</div><input id="amt" inputmode="numeric" value="${nf(r.a)}" aria-label="Amount received"><p class="mu">IQD</p><div class="btns"><button class="go" onclick="accept()">Confirm payment</button><button class="alt" onclick="S.step='ask';draw()">Back</button></div>`;
+if(S.step=='no')body=`<div class="q">What was wrong?</div><div class="btns" style="margin-bottom:20px">${['Money did not arrive','Wrong amount','Receipt is not clear'].map(x=>`<button class="chip ${S.reason==x?'on':''}" onclick="S.reason='${x}';draw()">${x}</button>`).join('')}</div><div class="btns"><button class="go" ${S.reason?'':'disabled style="opacity:.4"'} onclick="reject()">Ask for a new receipt</button><button class="alt" onclick="S.step='ask';draw()">Back</button></div>`;
+if(S.step=='done')body=`<svg class="chk" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><path d="M36 62l16 16 32-34"/></svg><div class="q">Booking confirmed</div>`;
+return head('Payments',S.queue.length+' waiting')+`<div class="pg"><h2 class="s" style="margin-top:0">${r.n} · ${r.t}</h2><div class="rc">RECEIPT<hr>Transfer to<br>Ali Hussen · Super IQ<hr>Amount<br><b>IQD ${nf(r.a)}</b><hr>Status: sent by customer</div><button class="alt" style="margin-bottom:22px" onclick="toast('Opening receipt')">View receipt</button>${body}</div>`},
+field(){return head('My field','Change what players see. Nothing is saved until you press Save.')+
+`<div class="fr"><h3>Price for one hour</h3><div class="step"><button aria-label="Less" onclick="chg('price',-1000)">−</button><output>IQD ${nf(S.price)}</output><button aria-label="More" onclick="chg('price',1000)">+</button></div></div>
+<div class="fr"><h3>Opens at</h3><div class="step"><button aria-label="Earlier" onclick="chg('open',-1)">−</button><output>${hr(S.open)}</output><button aria-label="Later" onclick="chg('open',1)">+</button></div></div>
+<div class="fr"><h3>Closes at</h3><div class="step"><button aria-label="Earlier" onclick="chg('close',-1)">−</button><output>${hr(S.close)}</output><button aria-label="Later" onclick="chg('close',1)">+</button></div></div>
+<div class="fr"><h3>Photos</h3><div class="btns">${Array.from({length:S.photos},()=>'<div style="width:110px;height:84px;border-radius:22px;background:var(--card);display:grid;place-items:center;font-size:30px">⚽</div>').join('')}<button class="chip" style="width:110px;height:84px" onclick="S.photos++;S.dirty=true;draw()">+ Add</button></div><p class="mu">Players need at least 3 photos.</p></div>
+<div class="fr"><h3>What your field has</h3><div class="btns">${FAC.map(f=>`<button class="chip ${S.fac.includes(f)?'on':''}" aria-pressed="${S.fac.includes(f)}" onclick="fac('${f}')">${S.fac.includes(f)?'✓ ':''}${f}</button>`).join('')}</div></div>
+<div class="fr"><h3>Where customers send money</h3><p style="margin:0 0 12px"><span class="st ok">Bank transfer</span><br>Ali Hussen · Super IQ<br><span class="mu">IQ98 •••• •••• •••• 9012</span></p><button class="alt" onclick="toast('We will send a code to your phone first')">Change account</button></div>
+${S.dirty?`<div class="save"><span>You have unsaved changes</span><button class="go" onclick="S.dirty=false;draw();toast('Saved')">Save</button></div>`:''}`},
+money(){const v=[30,55,20,80,45,100,65],l=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];return head('Money','Payments you confirmed.')+`<div class="c"><h3>This week</h3><div class="num">IQD ${nf(45000)}</div><div class="bars">${v.map((x,i)=>`<div style="height:${x}%;animation-delay:${i*70}ms"></div>`).join('')}</div><div class="lab">${l.map(x=>`<span>${x}</span>`).join('')}</div></div>
+<h2 class="s">Your subscription</h2><div class="c"><div class="num">IQD 30,000 <span style="font-size:22px;font-weight:600">a month</span></div><p class="wn st">Free trial · 12 days left</p><p class="mu">If it ends, you have 3 more days to pay.</p><button class="go" onclick="toast('Payment steps coming soon')">Pay for next month</button></div>`},
+more(){const b=`<button class="alt" style="margin-bottom:18px" onclick="S.sub=null;draw()">Back</button>`;
+if(S.sub=='customers')return head('Customers','People who booked your field.')+b+[['Ahmed K.','12 games'],['Team Baghdad','9 games'],['Yousif','6 games'],['Karrar','3 games']].map(c=>`<div class="li"><b style="min-width:170px">${c[0]}</b><span class="mu">${c[1]}</span></div>`).join('');
+if(S.sub=='changes'){const c=S.chg[0];return head('Booking changes',S.chg.length+' waiting')+b+(c?`<div class="pg c"><div class="q">${c.n} wants to move a game</div><p>${c.f} → ${c.to}</p><p class="ok st">No price difference.</p><div class="btns"><button class="go" onclick="S.chg.shift();draw();toast('Customer told')">Accept</button><button class="alt" style="background:var(--panel)" onclick="S.chg.shift();draw();toast('Customer told')">Decline</button></div></div>`:`<div class="pg"><svg class="chk" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><path d="M36 62l16 16 32-34"/></svg><div class="q">No changes waiting</div></div>`)}
+if(S.sub=='notes')return head('Notifications')+b+[['A new receipt is waiting','10 min ago'],['A customer asked to move a game','2 h ago'],['Your free trial ends in 12 days','Today']].map(r=>`<div class="li"><span>${r[0]}</span><span class="mu" style="flex:none">${r[1]}</span></div>`).join('');
+if(S.sub=='support')return head('Settings and support')+b+`<div class="fr"><h3>Language</h3><div class="btns"><button class="chip ${S.lang=='en'?'on':''}" onclick="lang('en')">English</button><button class="chip ${S.lang=='tr'?'on':''}" onclick="lang('tr')">Türkçe</button><button class="chip ${S.lang=='ar'?'on':''}" onclick="lang('ar')">العربية</button></div></div><div class="fr btns"><button class="go" onclick="toast('Calling SAHA support')">Call SAHA support</button><button class="alt" onclick="toast('Signed out')">Sign out</button></div>`;
+return head('More')+[['customers','Customers','People who booked'],['changes','Booking changes',S.chg.length+' waiting'],['notes','Notifications',''],['support','Settings and support','']].map(r=>`<button class="li" onclick="S.sub='${r[0]}';draw()"><b style="min-width:260px">${r[1]}</b><span class="mu">${r[2]}</span><span>›</span></button>`).join('')}};
+function slot(h){const k=S.day+'-'+h,[t]=slotState(S.day,h);
+if(t=='Free')sheet(`<h2>${hr(h)}</h2><p class="mu">This hour is free.</p><input id="nm" placeholder="Customer name" aria-label="Customer name"><div class="btns" style="margin-top:18px"><button class="go" onclick="addB('${k}')">Add booking</button><button class="alt" onclick="S.hours['${k}']='closed';closeSheet();draw();toast('Hour closed')">Close this hour</button></div>`);
+else if(t=='Closed by you')sheet(`<h2>${hr(h)}</h2><p class="mu">You closed this hour.</p><button class="go" onclick="delete S.hours['${k}'];closeSheet();draw();toast('Hour opened')">Open it again</button>`);
+else if(S.names[k])sheet(`<h2>${hr(h)}</h2><p>${S.names[k]}</p><p class="ok st">Paid and confirmed</p><p class="mu">To cancel a paid booking, contact SAHA support.</p><button class="alt" onclick="closeSheet()">Close</button>`)}
+function addB(k){const n=$('#nm').value.trim();if(!n){$('#nm').focus();return}S.names[k]=n;closeSheet();draw();toast('Booking added')}
+function chg(k,d){S[k]=Math.max(k=='price'?1000:0,Math.min(24,S[k]+d));if(k=='price')S[k]=Math.max(1000,S[k]+0);S.dirty=true;draw()}
+function fac(f){S.fac=S.fac.includes(f)?S.fac.filter(x=>x!=f):[...S.fac,f];S.dirty=true;draw()}
+function next(){setTimeout(()=>{S.queue.shift();S.step='ask';S.reason=null;draw()},1700)}
+function accept(){S.step='done';draw();next();toast('Customer is told right now')}
+function reject(){S.step='done';draw();next();toast('Customer asked to upload again')}
+function draw(){const m=$('#m');m.innerHTML=`<div class="pg">${P[S.page]()}</div>`;drawNav();tr();if(S.page=='home')m.querySelectorAll('[data-n]').forEach(e=>{const t=+e.dataset.n,s=performance.now();(function f(n){const p=Math.min(1,(n-s)/900);e.textContent=nf(Math.round(t*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(f)})(s)})}
+draw();
+</script>
+</body>
+</html>

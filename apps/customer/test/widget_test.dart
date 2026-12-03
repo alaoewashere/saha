@@ -13,6 +13,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: FoundationScreen(
           language: 'system',
+          supabaseConfigured: false,
           themeMode: ThemeMode.system,
           onLanguageChanged: (_) {},
           onThemeChanged: (value) => selectedTheme = value,

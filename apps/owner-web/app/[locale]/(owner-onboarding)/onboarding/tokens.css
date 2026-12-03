@@ -1,0 +1,34 @@
+/* CSS equivalents of the supplied /Users/iconicali/Downloads/saha_theme.dart. */
+.onb-shell {
+  --ob-bg: #F4F6FA;
+  --ob-card: #FFFFFF;
+  --ob-surface: #E8ECF3;
+  --ob-line: #D9DFEA;
+  --ob-text: #111A2B;
+  --ob-muted: #566176;
+  --ob-accent: #0A7A3C;
+  --ob-soft: #DDF8E8;
+  --ob-button: #111A2B;
+  --ob-on-button: #3DFF8B;
+  --ob-danger: #C0392B;
+  --ob-radius-panel: 24px;
+  --ob-radius-card: 24px;
+  --ob-radius-input: 16px;
+  --ob-radius-button: 9999px;
+  --ob-radius-rail: 14px;
+  --ob-radius-circle: 50%;
+}
+
+.onb-shell[data-theme="dark"] {
+  --ob-bg: #111A2B;
+  --ob-card: #172238;
+  --ob-surface: #1E2B45;
+  --ob-line: #2A3854;
+  --ob-text: #F4F7FB;
+  --ob-muted: #9AA4B2;
+  --ob-accent: #3DFF8B;
+  --ob-soft: #173A38;
+  --ob-button: #3DFF8B;
+  --ob-on-button: #111A2B;
+  --ob-danger: #FF7B7B;
+}

@@ -139,9 +139,9 @@ Never use real bank credentials, personal identity evidence, phone numbers or cu
 | BOOK-014 | P0 | Late or unscanned receipt cannot retroactively extend an expired hold. |
 | BOOK-015 | P0 | Initial hold expiry releases slot; subsequent customer can claim it. |
 | BOOK-016 | P0 | One active initial hold/customer enforced across all fields. |
-| BOOK-017 | P0 | Three expired initial holds within 24h impose 24h hold creation restriction. |
-| BOOK-018 | P0 | Rejected-proof retry expiry does not count toward initial-hold abuse threshold. |
-| BOOK-019 | P0 | Admin hold restriction override requires reason and audit. |
+| BOOK-017 | P0 | Three expired initial holds within 24h do not block a new hold when no active booking remains. |
+| BOOK-018 | P0 | A legacy `booking_hold_restriction_active` response explains the 3-expired-holds reason, not a connection issue. |
+| BOOK-019 | P0 | Hold expiry events remain historical/analytics data and do not control booking eligibility. |
 | BOOK-020 | P0 | Owner rejecting receipt creates protected 30min replacement window. |
 | BOOK-021 | P0 | No replacement by deadline cancels/relinquishes slot atomically. |
 | BOOK-022 | P0 | Underpayment opens 30min correction, maximum 2 additional receipt attempts. |

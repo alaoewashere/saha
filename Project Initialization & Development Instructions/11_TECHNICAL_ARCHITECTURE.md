@@ -248,11 +248,11 @@ Diagram simplifies exceptional cases; actual transition guards must follow appro
 
 ## 6.4 Hold and proof clocks
 
-- Initial hold **15min** when match start >60min away; **5min** when match start is 30–60min away.
+- Initial hold **15min** for every eligible start at least 30min away (D38).
 - A successfully registered, security-scanned proof **before hold expiry** protects slot while owner reviews. Receipt registration is server-authoritative.
-- Rejected receipt → 30min protected retry, then release; this timeout **does not** count toward hold-abuse limit.
+- Rejected receipt → 30min protected retry, then release; no hold expiry creates a customer booking cooldown (D37).
 - Underpayment → 30min correction and max **2 additional** receipt attempts; keep slot protected as specified.
-- One active initial hold per customer; 3 expired initial holds/rolling 24h → 24h hold creation restriction; admin override requires reason/audit.
+- One active booking per customer; expired initial holds do not create an account-level booking restriction (D37).
 - Escalation earlier of receipt upload +30min or match start −60min; immediate if upload inside 60min. Match end unresolved → Super Admin escalation without auto-confirm/cancel.
 - All timers scheduled in UTC; recompute from DB, never trust browser countdown or push delivery.
 
@@ -415,7 +415,7 @@ Use `bigint`/integer minor units and explicit currency code. For a 50% deposit: 
 | Job | Trigger | Safe behavior |
 |---|---|---|
 | Initial hold expiry | `hold_expires_at` | Release only if still initial held without timely registered proof |
-| Rejected receipt retry expiry | 30min after rejection | Release protected slot, do not increment initial hold abuse counter |
+| Rejected receipt retry expiry | 30min after rejection | Release protected slot; no customer booking cooldown |
 | Underpayment correction expiry | 30min deadline | Apply approved escalation/release policy; no auto-verification |
 | Owner receipt review escalation | Earlier of upload+30min / start−60min | Notify owner/admin; never auto-confirm/cancel |
 | Match-ended unreviewed scan | Match end | Escalate Super Admin; keep financial case unresolved |
@@ -485,9 +485,9 @@ Use `bigint`/integer minor units and explicit currency code. For a 50% deposit: 
 | ARCH-005 | P0 | Multi-hour hold claims all slots atomically or none. |
 | ARCH-006 | P0 | Manual booking conflicts with app holds/confirmed/reschedule candidates. |
 | ARCH-007 | P0 | 14th local calendar day and DST ambiguous/nonexistent hour rules pass. |
-| ARCH-008 | P0 | Initial 15/5min hold deadlines are server authoritative. |
+| ARCH-008 | P0 | Initial 15min hold deadline is server authoritative (D38). |
 | ARCH-009 | P0 | Timely scanned receipt protects slot until valid decision. |
-| ARCH-010 | P0 | Rejected proof 30min timeout excludes initial-hold abuse counter. |
+| ARCH-010 | P0 | Expired initial holds do not block subsequent booking creation when no active booking remains. |
 | ARCH-011 | P0 | Underpayment 30min and max two additional attempts enforced. |
 | ARCH-012 | P0 | Owner review escalation never auto-confirms/cancels. |
 | ARCH-013 | P0 | Late transfer cannot resurrect expired booking. |

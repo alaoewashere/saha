@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SAHA — Application details redesign</title>
+<style>
+:root{
+  --bg:#F1F5F2; --panel:#FFFFFF; --card:#EAF2ED; --ink:#10201A; --sub:#51665C; --line:#D5E2DA;
+  --g:#0E7F47; --gb:#16A35E; --onG:#FFFFFF;
+  --ok:#0E7F47; --wait:#B45309; --waitBg:#FCEFDA; --bad:#B42318; --badBg:#FBE6E3; --okBg:#E3F2E8;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 20px 60px;}
+.toggle-row{display:flex;gap:10px;margin-bottom:22px;}
+.toggle-btn{flex:1;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--panel);font-size:15px;font-weight:700;color:var(--sub);cursor:pointer;transition:all .15s;}
+.toggle-btn.active{background:var(--g);color:#fff;border-color:var(--g);}
+.view{display:none;}
+.view.active{display:block;}
+
+/* ---------- shared pieces ---------- */
+.app-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.app-title{font-size:26px;font-weight:800;}
+.status-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700;}
+.status-approved{background:var(--okBg);color:var(--ok);}
+.status-waiting{background:var(--waitBg);color:var(--wait);}
+.status-rejected{background:var(--badBg);color:var(--bad);}
+
+.hero{background:var(--panel);border-radius:28px;padding:24px;margin-bottom:16px;display:flex;align-items:center;gap:18px;animation:fadeSlide .35s ease;}
+.hero-icon{width:64px;height:64px;border-radius:20px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+.hero-name{font-size:22px;font-weight:800;margin:0 0 4px;}
+.hero-meta{font-size:15px;color:var(--sub);}
+
+.section{background:var(--panel);border-radius:24px;padding:20px 22px;margin-bottom:14px;animation:fadeSlide .4s ease;}
+.section-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;margin:0 0 14px;}
+.section-title .ic{width:34px;height:34px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.field-row{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px;}
+.field-row:last-child{border-bottom:none;}
+.field-label{color:var(--sub);}
+.field-value{font-weight:700;text-align:right;}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+.chip{background:var(--card);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;}
+.copy-pill{display:inline-flex;align-items:center;gap:8px;background:var(--card);padding:8px 14px;border-radius:14px;font-weight:700;font-size:15px;cursor:pointer;border:none;color:var(--ink);}
+.copy-pill:active{transform:scale(.97);}
+.map-btn{background:var(--card);border:none;border-radius:14px;padding:10px 16px;font-weight:700;font-size:14px;color:var(--g);cursor:pointer;display:flex;align-items:center;gap:6px;}
+
+.timeline{position:relative;padding-left:26px;}
+.tl-item{position:relative;padding-bottom:18px;}
+.tl-item:last-child{padding-bottom:0;}
+.tl-item::before{content:'';position:absolute;left:-26px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--g);border:3px solid var(--okBg);}
+.tl-item::after{content:'';position:absolute;left:-21px;top:18px;width:2px;bottom:0;background:var(--line);}
+.tl-item:last-child::after{display:none;}
+.tl-who{font-weight:800;font-size:15px;}
+.tl-when{font-size:13px;color:var(--sub);margin:2px 0 4px;}
+.tl-note{font-size:14px;color:var(--ink);background:var(--card);padding:8px 12px;border-radius:12px;display:inline-block;}
+
+/* decision bar */
+.decision-bar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:16px 22px;display:flex;gap:12px;border-radius:24px 24px 0 0;margin-top:10px;}
+.dbtn{flex:1;padding:16px;border-radius:18px;border:none;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s;}
+.dbtn:active{transform:scale(.97);}
+.dbtn-approve{background:var(--g);color:#fff;}
+.dbtn-changes{background:var(--waitBg);color:var(--wait);}
+.dbtn-reject{background:var(--badBg);color:var(--bad);}
+
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes popIn{0%{transform:scale(.6);opacity:0;}70%{transform:scale(1.08);}100%{transform:scale(1);opacity:1;}}
+.success-screen{display:none;text-align:center;padding:60px 20px;background:var(--panel);border-radius:28px;}
+.success-screen.show{display:block;}
+.success-circle{width:84px;height:84px;border-radius:50%;background:var(--okBg);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;animation:popIn .4s ease;}
+.success-circle svg{width:40px;height:40px;}
+.success-title{font-size:20px;font-weight:800;margin:0 0 6px;}
+.success-sub{font-size:15px;color:var(--sub);}
+
+/* ---------- drawer view specific ---------- */
+.drawer-shell{display:flex;gap:0;background:var(--panel);border-radius:24px;overflow:hidden;min-height:520px;}
+.drawer-list{width:200px;background:var(--card);padding:16px;flex-shrink:0;}
+.drawer-list-item{padding:10px 12px;border-radius:12px;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--sub);}
+.drawer-list-item.sel{background:var(--panel);color:var(--ink);}
+.drawer-panel{flex:1;padding:22px;max-height:640px;overflow-y:auto;}
+.drawer-close{width:32px;height:32px;border-radius:50%;background:var(--card);border:none;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+.hint{font-size:13px;color:var(--sub);text-align:center;margin-top:16px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="toggle-row">
+    <button class="toggle-btn active" id="btn-drawer" onclick="showView('drawer')">Drawer (improved)</button>
+    <button class="toggle-btn" id="btn-full" onclick="showView('full')">Full page</button>
+  </div>
+
+  <!-- ============ DRAWER VIEW ============ -->
+  <div class="view active" id="view-drawer">
+    <div class="drawer-shell">
+      <div class="drawer-list">
+        <div class="drawer-list-item">Arena 99</div>
+        <div class="drawer-list-item">camp nou</div>
+        <div class="drawer-list-item">Traforrd Bernabeu</div>
+        <div class="drawer-list-item sel">Efsane 77</div>
+      </div>
+      <div class="drawer-panel" id="drawer-content">
+        <div id="drawer-main">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+            <button class="drawer-close" aria-label="Close">✕</button>
+          </div>
+          <div class="hero">
+            <div class="hero-icon">🏟️</div>
+            <div>
+              <p class="hero-name">Efsane 77</p>
+              <p class="hero-meta">Türkiye · Yalova &nbsp;·&nbsp; <span class="status-chip status-waiting">Waiting for review</span></p>
+            </div>
+          </div>
+
+          <div class="section">
+            <p class="section-title"><span class="ic">📍</span>Venue</p>
+            <div class="field-row"><span class="field-label">Address</span><span class="field-value">Adnan Menderes, Saray Sk. No:2, Yalova Merkez</span></div>
+            <div class="field-row"><span class="field-label">Hourly price</span><span class="field-value">TRY 4,000.00</span></div>
+            <div class="field-row"><span class="field-label">Hours</span><span class="field-value">08:00 – 23:00</span></div>
+            <div style="margin-top:10px;"><button class="map-btn">🗺️ Open map</button></div>
+            <p class="field-label" style="margin:14px 0 6px;">Facilities</p>
+            <div class="chip-row">
+              <span class="chip">Natural grass</span><span class="chip">Indoor field</span><span class="chip">7v7</span><span class="chip">Scoreboard</span>
+            </div>
+          </div>
+
+          <div class="section">
+            <p class="section-title"><span class="ic">🏦</span>Bank details</p>
+            <div class="field-row"><span class="field-label">Account holder</span><span class="field-value">Ali Alsammarraie</span></div>
+            <div class="field-row"><span class="field-label">Bank</span><span class="field-value">İşbank</span></div>
+            <div style="margin-top:10px;"><button class="copy-pill" onclick="copyIban(this)">TR00 0000 0000 0000 0000 0000 00 &nbsp;📋</button></div>
+          </div>
+
+          <div class="section">
+            <p class="section-title"><span class="ic">👤</span>Owner</p>
+            <div class="field-row"><span class="field-label">Name</span><span class="field-value">Ali 3mk</span></div>
+            <div class="field-row"><span class="field-label">Phone</span><span class="field-value">+90 000 000 00 00</span></div>
+          </div>
+
+          <div class="section">
+            <p class="section-title"><span class="ic">🕓</span>Timeline</p>
+            <div class="timeline">
+              <div class="tl-item">
+                <p class="tl-who">Submitted by applicant</p>
+                <p class="tl-when">Dec 1, 2026 · 7:47 PM</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="success-screen" id="drawer-success">
+          <div class="success-circle">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#0E7F47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <p class="success-title">Application approved</p>
+          <p class="success-sub">Efsane 77 can now be published once its photos are checked.</p>
+        </div>
+      </div>
+    </div>
+    <div class="decision-bar" style="max-width:1000px;">
+      <button class="dbtn dbtn-reject" onclick="decide('drawer','reject')">✕ Reject</button>
+      <button class="dbtn dbtn-changes" onclick="decide('drawer','changes')">✎ Needs changes</button>
+      <button class="dbtn dbtn-approve" onclick="decide('drawer','approve')">✓ Approve</button>
+    </div>
+    <p class="hint">Same panel as today, just one clear block per topic, a copy button for the IBAN, and a big decision bar that stays in reach.</p>
+  </div>
+
+  <!-- ============ FULL PAGE VIEW ============ -->
+  <div class="view" id="view-full">
+    <div id="full-main">
+      <div class="app-header">
+        <div>
+          <button class="drawer-close" style="margin-bottom:10px;" aria-label="Back">←</button>
+          <p class="app-title" style="margin:0;">Efsane 77</p>
+          <p class="hero-meta">Türkiye · Yalova</p>
+        </div>
+        <span class="status-chip status-waiting">Waiting for review</span>
+      </div>
+
+      <div class="section">
+        <p class="section-title"><span class="ic">📍</span>Venue</p>
+        <div class="field-row"><span class="field-label">Address</span><span class="field-value">Adnan Menderes, Saray Sk. No:2, Yalova Merkez</span></div>
+        <div class="field-row"><span class="field-label">Hourly price</span><span class="field-value">TRY 4,000.00</span></div>
+        <div class="field-row"><span class="field-label">Hours</span><span class="field-value">08:00 – 23:00</span></div>
+        <div style="margin-top:10px;"><button class="map-btn">🗺️ Open map</button></div>
+        <p class="field-label" style="margin:14px 0 6px;">Facilities</p>
+        <div class="chip-row">
+          <span class="chip">Natural grass</span><span class="chip">Indoor field</span><span class="chip">7v7</span><span class="chip">Scoreboard</span><span class="chip">Lockers</span><span class="chip">Free parking</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <p class="section-title"><span class="ic">🏦</span>Bank details</p>
+        <div class="field-row"><span class="field-label">Account holder</span><span class="field-value">Ali Alsammarraie</span></div>
+        <div class="field-row"><span class="field-label">Bank</span><span class="field-value">İşbank</span></div>
+        <div style="margin-top:10px;"><button class="copy-pill" onclick="copyIban(this)">TR00 0000 0000 0000 0000 0000 00 &nbsp;📋</button></div>
+      </div>
+
+      <div class="section">
+        <p class="section-title"><span class="ic">👤</span>Owner</p>
+        <div class="field-row"><span class="field-label">Name</span><span class="field-value">Ali 3mk</span></div>
+        <div class="field-row"><span class="field-label">Phone</span><span class="field-value">+90 000 000 00 00</span></div>
+      </div>
+
+      <div class="section">
+        <p class="section-title"><span class="ic">🕓</span>Timeline</p>
+        <div class="timeline">
+          <div class="tl-item">
+            <p class="tl-who">Submitted by applicant</p>
+            <p class="tl-when">Dec 1, 2026 · 7:47 PM</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="success-screen" id="full-success">
+      <div class="success-circle">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#0E7F47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="success-title">Application approved</p>
+      <p class="success-sub">Efsane 77 can now be published once its photos are checked.</p>
+    </div>
+
+    <div class="decision-bar">
+      <button class="dbtn dbtn-reject" onclick="decide('full','reject')">✕ Reject</button>
+      <button class="dbtn dbtn-changes" onclick="decide('full','changes')">✎ Needs changes</button>
+      <button class="dbtn dbtn-approve" onclick="decide('full','approve')">✓ Approve</button>
+    </div>
+    <p class="hint">Whole screen, nothing hidden behind a scroll. Bigger text, one topic per card, decision bar always visible at the bottom.</p>
+  </div>
+
+</div>
+<script>
+function showView(v){
+  document.getElementById('view-drawer').classList.toggle('active', v==='drawer');
+  document.getElementById('view-full').classList.toggle('active', v==='full');
+  document.getElementById('btn-drawer').classList.toggle('active', v==='drawer');
+  document.getElementById('btn-full').classList.toggle('active', v==='full');
+}
+function copyIban(btn){
+  const old = btn.innerHTML;
+  btn.innerHTML = 'Copied ✓';
+  setTimeout(()=>btn.innerHTML = old, 1200);
+}
+function decide(which, type){
+  const main = document.getElementById(which+'-main');
+  const success = document.getElementById(which+'-success');
+  if(type === 'approve'){
+    main.style.display='none';
+    success.classList.add('show');
+  } else {
+    alert((type==='reject'?'Rejected':'Marked as needs changes') + ' — this would open a short reason field.');
+  }
+}
+</script>
+</body>
+</html>

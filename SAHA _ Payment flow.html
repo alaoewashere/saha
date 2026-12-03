@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SAHA | Payment flow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Arabic:wght@500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cv:#DDE5F2;--pg:#F4F6FA;--cd:#FFFFFF;--tx:#111A2B;--sl:#566176;--ac:#0A7A3C;--bt:#111A2B;--bn:#3DFF8B;--in:#EEF1F6;--rd:#B3261E;--ne:#3DFF8B}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--cv:#070B14;--pg:#0E1524;--cd:#172238;--tx:#F4F7FB;--sl:#9AA4B2;--ac:#3DFF8B;--bt:#3DFF8B;--bn:#111A2B;--in:#1D2A44;--rd:#FF8A80}}
+:root[data-theme=dark]{--cv:#070B14;--pg:#0E1524;--cd:#172238;--tx:#F4F7FB;--sl:#9AA4B2;--ac:#3DFF8B;--bt:#3DFF8B;--bn:#111A2B;--in:#1D2A44;--rd:#FF8A80}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--cv);color:var(--tx);font-family:'Plus Jakarta Sans','Noto Sans Arabic',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(10px,env(safe-area-inset-top,0px)) 10px max(10px,env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:start}
+:focus-visible{outline:2px solid var(--ne);outline-offset:2px}
+.ph{width:min(390px,100%);height:min(790px,calc(100dvh - 96px));background:var(--pg);border-radius:44px;border:8px solid #111A2B;position:relative;overflow:hidden}
+.sc{height:100%;overflow:auto;padding:16px 18px 110px;scrollbar-width:none}
+.tp{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.rb{width:42px;height:42px;border-radius:50%;background:var(--cd);display:flex;align-items:center;justify-content:center;flex:none}
+h1{margin:0;font-size:22px;font-weight:800;flex:1}
+.hold{background:var(--cd);border-radius:22px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sl);margin-bottom:12px}
+.hold b{font-size:22px;color:var(--tx);font-weight:800;font-variant-numeric:tabular-nums}
+.cd{background:var(--cd);border-radius:26px;padding:16px;margin-bottom:12px}
+.vn{font-weight:800;font-size:17px}.s2{color:var(--sl);font-size:13px;margin-top:3px}
+h2{margin:18px 4px 10px;font-size:16px;font-weight:800}
+.op{display:flex;align-items:center;gap:12px;width:100%;background:var(--cd);border-radius:22px;padding:14px 16px;margin-bottom:8px;transition:background .2s}
+.op .rd{width:22px;height:22px;border-radius:50%;background:var(--in);flex:none;display:flex;align-items:center;justify-content:center}
+.op.on{background:var(--bt);color:var(--bn)}.op.on .rd{background:var(--bn)}.op.on .rd:after{content:"";width:9px;height:9px;border-radius:50%;background:var(--bt)}
+.op .a{margin-inline-start:auto;font-weight:800;font-size:15px;white-space:nowrap}.op small{display:block;opacity:.75;font-size:12px;margin-top:2px;font-weight:500}.op b{font-weight:700;font-size:14px}
+.rw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid rgba(127,140,160,.18);font-size:14px}
+.rw:first-of-type{border-top:0}
+.rw span:first-child{color:var(--sl);font-size:12px;display:block;margin-bottom:2px}.rw b{font-weight:700;word-break:break-all;font-size:14px}
+.cp{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--in);font-weight:700;font-size:12px;display:flex;align-items:center}
+.tr{font-size:12px;color:var(--sl);line-height:1.5;margin:4px 6px}
+.bar{position:absolute;left:0;right:0;bottom:0;background:var(--cd);padding:14px 18px max(18px,env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0}
+.bk{width:100%;height:54px;border-radius:999px;background:var(--bt);color:var(--bn);font-weight:800;font-size:15px;text-align:center}
+.bk:disabled{background:var(--in);color:var(--sl);cursor:default}
+.up{height:190px;border-radius:26px;background:var(--cd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;color:var(--sl);font-weight:700;font-size:14px;text-align:center}
+.rc{width:112px;height:150px;border-radius:12px;background:#fff;color:#111A2B;padding:12px 10px;display:flex;flex-direction:column;gap:7px;font-size:8px;font-weight:700}
+.rc i{display:block;height:5px;border-radius:3px;background:#D5DCE8}
+.ctr{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 8px 8px;gap:8px}
+.big{width:84px;height:84px;border-radius:50%;background:var(--in);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.ctr h1{flex:none;font-size:24px}.ctr p{margin:0;color:var(--sl);font-size:14px;line-height:1.55;max-width:300px}
+.ok{color:var(--ac)}.no{color:var(--rd)}
+.tl{margin:6px 4px 14px;display:flex;flex-direction:column;gap:0}
+.tl div{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;padding:10px 0;position:relative}
+.tl i{width:22px;height:22px;border-radius:50%;background:var(--in);flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:800}
+.tl .d i{background:var(--bt);color:var(--bn)}.tl .c i{background:var(--bn);color:#111A2B}.tl .p{color:var(--sl)}
+.dm{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:12px;color:var(--sl);min-height:36px}.pr0{display:flex;flex-direction:column;align-items:center;padding-top:4px}.pt{width:100%;background:#111A2B;border-radius:26px;padding:14px;position:relative;z-index:2;border:1px solid rgba(255,255,255,.1)}.ps{background:#172238;border-radius:18px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800;font-size:16px}.ps .ok2{width:30px;height:30px;border-radius:50%;background:#3DFF8B;color:#111A2B;display:flex;align-items:center;justify-content:center}.slot{height:10px;border-radius:6px;background:#050A14;margin:14px 6px 0}.pw{width:84%;overflow:hidden;margin-top:-6px;padding-bottom:14px;z-index:1}.rcp{background:#fff;color:#111A2B;font-family:'Space Mono','Noto Sans Arabic',monospace;font-size:11px;padding:18px 16px 22px;position:relative;animation:feed 2.6s cubic-bezier(.25,.8,.3,1) both}.rcp:after{content:"";position:absolute;left:0;right:0;top:100%;height:8px;background:linear-gradient(135deg,#fff 5px,transparent 0) 0 0/10px 10px,linear-gradient(225deg,#fff 5px,transparent 0) 0 0/10px 10px}@keyframes feed{from{transform:translateY(-100%)}to{transform:none}}.dl{border-top:1.5px dashed #C9D0DC;margin:12px 0}.rr{display:flex;justify-content:space-between;gap:10px;padding:2px 0;color:#566176}.rr b{color:#111A2B}.tt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;margin:6px 0 2px}.tt b{font-size:18px}.bc{display:flex;gap:2px;justify-content:center;height:46px;margin:12px 0 4px}.bc i{background:#111A2B}.pa{margin:12px auto 4px;color:var(--ac);font-weight:700;font-size:13px;display:block;text-align:center}@media(prefers-reduced-motion:reduce){.rcp{animation:none}}
+.ch{height:34px;padding:0 14px;border-radius:999px;background:var(--cd);font-weight:700;font-size:12px}.ch.on{background:var(--bt);color:var(--bn)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:var(--bt);color:var(--bn);padding:12px 22px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.s{opacity:1;transform:translate(-50%,0)}
+@media(max-width:440px){.ph{border:0;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="ph" id="ph"><div class="sc" id="sc"></div><div class="bar" id="bar"></div></div>
+<div class="dm" id="dm"></div>
+<div class="dm"><button class="ch on" data-l="en">EN</button><button class="ch" data-l="tr">TR</button><button class="ch" data-l="ar">عربي</button><button class="ch" id="th">Light / Dark</button></div>
+<div class="toast" id="ts" role="status"></div>
+<script>
+var S={en:{pt:'Payment',hl:'We are holding this time for you',vn:'Date and time',ch:'How much do you want to pay now?',dp:'50% deposit',ds:'Pay the rest at the venue',fl:'Pay in full',fs:'Nothing left to pay',st:'Send the money to',ow:'Account holder',bk:'Bank',ib:'IBAN',cp:'Copy',cd:'Copied',am:'Amount to send',nt:'Money goes straight to the venue owner. SAHA never holds it. Send the exact amount, then keep your receipt.',sn:'I have sent the money',ut:'Upload your receipt',us:'Add a screenshot or photo of the transfer confirmation.',cz:'Choose a photo',cg:'Change photo',sr:'Send receipt',wt:'Waiting for the owner',ws:'The owner is checking your receipt. Your booking is confirmed once they accept it.',t1:'Receipt sent',t2:'Owner is verifying',t3:'Booking confirmed',ot:'Booking confirmed',os:'Your time is yours. See you on the pitch.',pd:'Paid',lf:'Left to pay at the venue',cn:'Free cancellation up to 3 hours before.',rt:'Receipt not accepted',rs:'The owner could not verify this transfer. Upload a new receipt to keep your booking.',rb:'Upload a new receipt',et:'Time ran out',es:'We released this time so others can book it.',eb:'Choose another time',vb:'View my bookings',d1:'Demo: owner decision',d2:'Accept',d3:'Reject',d4:'End the hold timer'},
+tr:{pt:'Ödeme',hl:'Bu saati senin için tutuyoruz',vn:'Tarih ve saat',ch:'Şimdi ne kadar ödemek istiyorsun?',dp:'%50 kapora',ds:'Kalanı sahada öde',fl:'Tamamını öde',fs:'Ödenecek tutar kalmaz',st:'Parayı şuraya gönder',ow:'Hesap sahibi',bk:'Banka',ib:'IBAN',cp:'Kopyala',cd:'Kopyalandı',am:'Gönderilecek tutar',nt:'Para doğrudan saha sahibine gider. SAHA tutmaz. Tutarı tam gönder, dekontu sakla.',sn:'Parayı gönderdim',ut:'Dekontu yükle',us:'Havale onayının ekran görüntüsünü veya fotoğrafını ekle.',cz:'Fotoğraf seç',cg:'Fotoğrafı değiştir',sr:'Dekontu gönder',wt:'Saha sahibi bekleniyor',ws:'Saha sahibi dekontunu kontrol ediyor. Kabul edince rezervasyonun kesinleşir.',t1:'Dekont gönderildi',t2:'Sahip doğruluyor',t3:'Rezervasyon onaylandı',ot:'Rezervasyon onaylandı',os:'Saat senin. Sahada görüşürüz.',pd:'Ödenen',lf:'Sahada ödenecek',cn:'Maçtan 3 saat öncesine kadar ücretsiz iptal.',rt:'Dekont kabul edilmedi',rs:'Saha sahibi bu havaleyi doğrulayamadı. Rezervasyonunu korumak için yeni dekont yükle.',rb:'Yeni dekont yükle',et:'Süre doldu',es:'Başkaları ayırabilsin diye bu saati serbest bıraktık.',eb:'Başka saat seç',vb:'Rezervasyonlarım',d1:'Demo: sahibin kararı',d2:'Kabul et',d3:'Reddet',d4:'Süreyi bitir'},
+ar:{pt:'الدفع',hl:'نحجز لك هذا الوقت لمدة',vn:'التاريخ والوقت',ch:'كم تريد أن تدفع الآن؟',dp:'عربون 50%',ds:'تدفع الباقي في الملعب',fl:'ادفع كامل المبلغ',fs:'لا يتبقى عليك شيء',st:'حوّل المبلغ إلى',ow:'صاحب الحساب',bk:'المصرف',ib:'رقم الآيبان',cp:'نسخ',cd:'تم النسخ',am:'المبلغ المطلوب',nt:'المبلغ يذهب مباشرة إلى صاحب الملعب ولا تحتفظ به ساحة. حوّل المبلغ بالضبط واحتفظ بالإيصال.',sn:'حوّلت المبلغ',ut:'ارفع الإيصال',us:'أضف لقطة شاشة أو صورة لتأكيد التحويل.',cz:'اختر صورة',cg:'تغيير الصورة',sr:'إرسال الإيصال',wt:'بانتظار صاحب الملعب',ws:'صاحب الملعب يراجع إيصالك. يتأكد حجزك بمجرد أن يقبله.',t1:'تم إرسال الإيصال',t2:'صاحب الملعب يتحقق',t3:'تأكيد الحجز',ot:'تم تأكيد الحجز',os:'الوقت لك. نراك في الملعب.',pd:'المدفوع',lf:'المتبقي للدفع في الملعب',cn:'إلغاء مجاني حتى 3 ساعات قبل الموعد.',rt:'لم يُقبل الإيصال',rs:'لم يتمكن صاحب الملعب من التحقق من هذا التحويل. ارفع إيصالاً جديداً للحفاظ على حجزك.',rb:'ارفع إيصالاً جديداً',et:'انتهى الوقت',es:'أفرجنا عن هذا الوقت ليتمكن غيرك من حجزه.',eb:'اختر وقتاً آخر',vb:'حجوزاتي',d1:'تجريبي: قرار صاحب الملعب',d2:'قبول',d3:'رفض',d4:'إنهاء المؤقت'}};
+var st='pay',am='dep',sec=900,rc=false,lg='en',T=document.getElementById('ts'),tm,iv;
+function toast(m){T.textContent=m;T.className='toast s';clearTimeout(tm);tm=setTimeout(function(){T.className='toast'},1600)}
+function mon(n){return lg==='ar'?n.toLocaleString('en')+' د.ع':'IQD '+n.toLocaleString('en')}
+function fm(s){return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function amt(){return am==='dep'?12500:25000}
+function L(){return lg==='ar'?'ar-u-nu-latn':lg==='tr'?'tr-TR':'en-GB'}
+function when(){return new Date(2026,10,26).toLocaleDateString(L(),{weekday:'short',day:'numeric',month:'short'})+' · 20:00 – 21:00'}
+function arrow(){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="'+(lg==='ar'?'M5 12h14M13 6l6 6-6 6':'M19 12H5M11 6l-6 6 6 6')+'"/></svg>'}
+function head(t,b){return '<div class="tp"><button class="rb" data-b="'+b+'" aria-label="Back">'+arrow()+'</button><h1>'+t+'</h1></div>'}
+function sum(t){return '<div class="cd"><div class="vn">Arena 99</div><div class="s2">'+t.vn+': '+when()+'</div></div>'}
+function ticket(t){var X={en:{it:'1 hour · 7v7 pitch',dt:'Date',tm:'Time',no:'Booking no.',by:'Paid by',bt:'Bank transfer',vs:'Status',vo:'Owner confirmed',pa:'Print again',tp:'Total paid'},tr:{it:'1 saat · 7v7 saha',dt:'Tarih',tm:'Saat',no:'Rezervasyon no.',by:'Ödeme',bt:'Banka havalesi',vs:'Durum',vo:'Sahip onayladı',pa:'Tekrar yazdır',tp:'Toplam ödenen'},ar:{it:'ساعة واحدة · ملعب 7 ضد 7',dt:'التاريخ',tm:'الوقت',no:'رقم الحجز',by:'طريقة الدفع',bt:'تحويل مصرفي',vs:'الحالة',vo:'أكّده صاحب الملعب',pa:'اطبع مرة أخرى',tp:'إجمالي المدفوع'}}[lg],bars='',sd=2048,i;for(i=0;i<44;i++){sd=(sd*9301+49297)%233280;bars+='<i style="width:'+(1+Math.floor(sd/233280*3))+'px"></i>'}
+var dd=new Date(2026,10,26).toLocaleDateString(L(),{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+return '<div class="pr0"><div class="pt"><div class="ps"><span>'+t.ot+'</span><span class="ok2">✓</span></div><div class="slot"></div></div><div class="pw"><div class="rcp" id="rcp"><div style="display:flex;align-items:center;gap:10px"><b style="width:38px;height:38px;border-radius:10px;background:#111A2B;color:#3DFF8B;display:flex;align-items:center;justify-content:center;font-size:18px">S</b><b style="letter-spacing:.3em;font-size:13px">SAHA</b></div><div class="dl"></div><div class="tt"><span>ARENA 99</span><span>'+mon(25000)+'</span></div><div class="rr"><span>'+X.it+'</span></div><div class="dl"></div><div class="rr"><span>'+X.dt+'</span><b>'+dd+'</b></div><div class="rr"><span>'+X.tm+'</span><b>20:00 – 21:00</b></div><div class="dl"></div><div class="rr"><span>'+t.pd+'</span><b>'+mon(amt())+'</b></div>'+(am==='dep'?'<div class="rr"><span>'+t.lf+'</span><b>'+mon(12500)+'</b></div>':'')+'<div class="tt"><span>'+X.tp+'</span><b>'+mon(amt())+'</b></div><div class="dl"></div><div class="rr"><span>'+X.no+'</span><b>SH-2048</b></div><div class="rr"><span>'+X.by+'</span><b>'+X.bt+'</b></div><div class="rr"><span>'+X.vs+'</span><b>'+X.vo+'</b></div><div class="bc">'+bars+'</div><div style="text-align:center;letter-spacing:.3em;color:#566176;font-size:9px">SH 2048</div></div></div><button class="pa" data-p="1">'+X.pa+'</button></div><p class="tr" style="text-align:center">'+t.cn+'</p>'}
+function tick(){if(st!=='pay'&&st!=='up')return;sec--;var e=document.getElementById('tm');if(e)e.textContent=fm(sec);if(sec<=0){st='exp';draw()}}
+function draw(){var t=S[lg],h='',b='',d='';document.getElementById('ph').dir=lg==='ar'?'rtl':'ltr';document.documentElement.lang=lg;
+if(st==='pay'){h=head(t.pt,'x')+'<div class="hold"><span>'+t.hl+'</span><b id="tm">'+fm(sec)+'</b></div>'+sum(t)+'<h2>'+t.ch+'</h2>'
++'<button class="op'+(am==='dep'?' on':'')+'" data-a="dep"><span class="rd"></span><b>'+t.dp+'<small>'+t.ds+'</small></b><span class="a">'+mon(12500)+'</span></button>'
++'<button class="op'+(am==='full'?' on':'')+'" data-a="full"><span class="rd"></span><b>'+t.fl+'<small>'+t.fs+'</small></b><span class="a">'+mon(25000)+'</span></button>'
++'<h2>'+t.st+'</h2><div class="cd"><div class="rw"><div><span>'+t.ow+'</span><b>Ahmed Al-Rubaie</b></div></div><div class="rw"><div><span>'+t.bk+'</span><b>Rafidain Bank</b></div></div><div class="rw"><div><span>'+t.ib+'</span><b dir="ltr">IQ98 NBIQ 8501 2345 6789 012</b></div><button class="cp" data-c="IQ98 NBIQ 8501 2345 6789 012">'+t.cp+'</button></div><div class="rw"><div><span>'+t.am+'</span><b>'+mon(amt())+'</b></div><button class="cp" data-c="'+amt()+'">'+t.cp+'</button></div></div><p class="tr">'+t.nt+'</p>';
+b='<button class="bk" data-g="up">'+t.sn+'</button>';d='<button class="ch" data-e="1">'+t.d4+'</button>'}
+else if(st==='up'){h=head(t.ut,'pay')+'<div class="hold"><span>'+t.hl+'</span><b id="tm">'+fm(sec)+'</b></div><p class="s2" style="margin:0 4px 14px">'+t.us+'</p>'+(rc?'<button class="up" data-r="1"><div class="rc"><b>RAFIDAIN BANK</b><i></i><i style="width:70%"></i><b>'+mon(amt())+'</b><i></i><i style="width:55%"></i><i style="width:80%"></i></div>'+t.cg+'</button>':'<button class="up" data-r="1"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M21 16l-5-5-8 8"/></svg>'+t.cz+'</button>');
+b='<button class="bk" data-g="wait"'+(rc?'':' disabled')+'>'+t.sr+'</button>'}
+else if(st==='wait'){h='<div class="ctr"><div class="big"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h1>'+t.wt+'</h1><p>'+t.ws+'</p></div><div class="tl"><div class="d"><i>✓</i>'+t.t1+'</div><div class="c"><i>•</i>'+t.t2+'</div><div class="p"><i></i>'+t.t3+'</div></div>'+sum(t);
+b='<button class="bk" data-t="1">'+t.vb+'</button>';d=t.d1+': <button class="ch" data-o="ok">'+t.d2+'</button><button class="ch" data-o="rej">'+t.d3+'</button>'}
+else if(st==='ok'){h='<div class="ctr"><div class="big" style="background:var(--bn);color:#111A2B"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div><h1 class="ok">'+t.ot+'</h1><p>'+t.os+'</p></div>'+sum(t)+'<div class="cd"><div class="rw"><span style="margin:0">'+t.pd+'</span><b>'+mon(amt())+'</b></div>'+(am==='dep'?'<div class="rw"><span style="margin:0">'+t.lf+'</span><b>'+mon(12500)+'</b></div>':'')+'</div><p class="tr">'+t.cn+'</p>';h=ticket(t);
+b='<button class="bk" data-t="1">'+t.vb+'</button>'}
+else if(st==='rej'){h='<div class="ctr"><div class="big"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--rd)" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></div><h1 class="no">'+t.rt+'</h1><p>'+t.rs+'</p></div>'+sum(t);
+b='<button class="bk" data-g="up2">'+t.rb+'</button>'}
+else{h='<div class="ctr"><div class="big"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h1>'+t.et+'</h1><p>'+t.es+'</p></div>';b='<button class="bk" data-g="pay0">'+t.eb+'</button>'}
+document.getElementById('sc').innerHTML=h;document.getElementById('bar').innerHTML=b;document.getElementById('dm').innerHTML=d}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+if(d.l){lg=d.l;document.querySelectorAll('.ch[data-l]').forEach(function(x){x.classList.toggle('on',x===b)});draw()}
+else if(d.a){am=d.a;draw()}
+else if(d.c){try{navigator.clipboard.writeText(d.c)}catch(x){}toast(S[lg].cd)}
+else if(d.r){rc=true;draw()}
+else if(d.g){var g=d.g;if(g==='up2'){rc=false;st='up'}else if(g==='pay0'){sec=900;st='pay'}else st=g;draw()}
+else if(d.b){st=d.b==='x'?'pay':d.b;if(d.b==='x')toast('Back');draw()}
+else if(d.e){sec=3;draw()}
+else if(d.o){st=d.o;draw()}
+else if(d.p){var rp=document.getElementById('rcp');rp.style.animation='none';void rp.offsetWidth;rp.style.animation=''}
+else if(d.t)toast(S[lg].vb);
+else if(b.id==='th'){var r=document.documentElement,dk=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=dk?'light':'dark'}});
+iv=setInterval(tick,1000);draw();
+</script>
+</body>
+</html>

@@ -1,15 +1,15 @@
 # SAHA — 09_UI_UX_DESIGN_SYSTEM.md
 ## Cross-Platform Design System, Interaction Patterns and Accessibility Specification
 
-**Version:** 1.0  
-**Date:** 2026-11-17  
-**Status:** DRAFT FOR FOUNDER REVIEW — visual tokens and layout recommendations are proposed, not yet founder-approved  
+**Version:** 1.1
+**Date:** 2026-11-20
+**Status:** Founder-approved light/dark palettes and system/manual theme selection; unrelated design proposals remain proposals.
 **Language:** English (product supports Arabic, Turkish and English)  
 **Platforms:** Flutter iOS/Android customer app; Next.js responsive owner dashboard; Next.js responsive Super Admin dashboard  
 **Markets:** Iraq (IQD, Asia/Baghdad) and Türkiye (TRY, Europe/Istanbul)  
 **Related documents:** `00_MASTER_PROJECT_CONTEXT.md`, `01_PRODUCT_REQUIREMENTS.md`, `02_CUSTOMER_APP_SPECIFICATION.md`, `03_VENUE_OWNER_DASHBOARD.md`, `04_SUPER_ADMIN_DASHBOARD.md`, `05_BOOKING_AND_PAYMENT_ENGINE.md`, `06_SUBSCRIPTIONS_AND_DISCOUNTS_v2.0.md`, `07_DATABASE_AND_BACKEND_v2.1.md`, `08_ROLES_PERMISSIONS_SECURITY.md`, `10_NOTIFICATIONS_AND_REVIEWS.md`, `11_TECHNICAL_ARCHITECTURE.md`.
 
-> **Implementation contract:** Business rules identified as APPROVED below come from the founder. Design tokens, exact colors, typography choices, component shapes, navigation placements, animation durations and screen compositions are **DESIGN PROPOSALS**, subject to founder review. Do not turn proposed design into new booking, financial, role or subscription policy. **One physical football field = one independent public listing = one independent monthly subscription.** An owner can manage several fields through one account; there is no umbrella subscription for multiple fields.
+> **Implementation contract:** Business rules identified as APPROVED below come from the founder. The palettes in §3 and Light/Dark/System behavior are founder-approved as of 2026-11-20. Other typography, component shapes, navigation placements, animation durations and screen compositions remain **DESIGN PROPOSALS** unless separately approved. Do not turn proposed design into new booking, financial, role or subscription policy. **One physical football field = one independent public listing = one independent monthly subscription.** An owner can manage several fields through one account; there is no umbrella subscription for multiple fields.
 
 ---
 
@@ -43,13 +43,13 @@ Saha should make finding and booking a football field straightforward for custom
 
 **Proposed:** Store semantic tokens as machine-readable JSON and generate Flutter ThemeExtensions and CSS custom properties. Avoid hand-copying inconsistent colors across apps. Semantic role names (e.g. `surface.primary`, `status.warning`) are stable; raw hex values may change after founder approval.
 
-# 3. Proposed brand and visual direction
+# 3. Founder-approved visual direction
 
-**Status: DESIGN PROPOSAL — not founder-approved branding.**
+**Status: APPROVED — founder decision, 2026-11-20. Light: Option A (Calm Green). Dark: Option B (Sporty Dark + Volt Lime).**
 
-Visual personality: calm, confident, sport-focused, clean, approachable; use football imagery sparingly. Prefer a neutral canvas with one restrained field-green accent. Do not assume the project already has an approved logo, font, brand guide or exact palette.
+Visual personality: calm, confident, sport-focused, clean, approachable; use football imagery sparingly. Prefer a neutral canvas with one restrained field-green accent. The approved palettes below control all products. Logo and font choices remain unapproved.
 
-## 3.1 Proposed color tokens — light mode
+## 3.1 Approved color tokens — light mode
 
 | Token | Hex | Intended usage |
 |---|---|---|
@@ -64,32 +64,44 @@ Visual personality: calm, confident, sport-focused, clean, approachable; use foo
 | `surface.card` | `#FFFFFF` | Cards, sheets |
 | `surface.subtle` | `#F0F4F0` | Secondary surfaces |
 | `border.default` | `#DCE4DD` | Dividers, input outlines |
-| `focus.ring` | `#1E6CC9` | Keyboard focus |
+| `focus.ring` | `#147D52` | Keyboard focus |
 | `status.success` | `#176D46` | Confirmed, verified |
 | `status.warning` | `#8B5700` | Action needed, grace |
 | `status.error` | `#B42318` | Failed, overdue, rejected |
 | `status.info` | `#2057A5` | Informational states |
 | `status.neutral` | `#536158` | Draft, unknown, inactive |
 
-**Accessibility requirement:** These are candidate values, not a guarantee of compliant contrast. Measure actual foreground/background pairings to WCAG 2.2 AA before release; adjust token shades where needed. Never use color alone to indicate status.
+**Accessibility requirement:** Approved palette values must be used with appropriate foreground pairings; approval alone does not guarantee contrast. Measure actual foreground/background pairings to WCAG 2.2 AA before release; adjust token shades where needed. Never use color alone to indicate status.
 
-## 3.2 Proposed dark-mode tokens
+## 3.2 Approved dark-mode tokens
 
 | Token | Hex | Usage |
 |---|---|---|
-| `surface.page` | `#101713` | App background |
-| `surface.card` | `#19231D` | Elevated surface |
-| `surface.subtle` | `#223027` | Secondary |
-| `text.primary` | `#F3F7F3` | Main text |
-| `text.secondary` | `#B7C5BA` | Secondary |
-| `border.default` | `#35443A` | Outlines |
-| `brand.primary` | `#5ED69A` | Accent |
-| `brand.onPrimary` | `#102018` | Text on accent |
-| `focus.ring` | `#89B8FF` | Keyboard focus |
+| `surface.page` | `#0A0F0D` | App background |
+| `surface.card` | `#141C18` | Elevated surface |
+| `surface.subtle` | `#0B3B24` | Secondary |
+| `text.primary` | `#F2F6F3` | Main text |
+| `text.secondary` | `#8FA097` | Secondary |
+| `border.default` | `#30483A` | Outlines |
+| `brand.primary` | `#1DB868` | Primary actions |
+| `brand.highlight` | `#C8F31D` | Volt Lime emphasis and selected navigation |
+| `brand.onHighlight` | `#0F1A14` | Text on lime |
+| `brand.onPrimary` | `#0F1A14` | Text on accent |
+| `focus.ring` | `#C8F31D` | Keyboard focus |
 
-**Proposed:** Respect OS theme by default, with optional in-app override. Dark mode is a **proposed UI capability**, not a pre-approved MVP launch requirement. All three products must remain fully usable in light mode even if dark mode is deferred.
+**APPROVED:** Follow system appearance by default and support persisted Light / Dark / System selection in all three products. Arabic RTL and language/market independence are preserved. Volt Lime `#C8F31D` is the dark emphasis/selected-navigation accent, paired with `#0F1A14` text; dark green `#0B3B24` is a supporting surface. Primary buttons use `#1DB868` with `#0F1A14` text. No unrelated product rule is changed by this approval.
 
-## 3.3 Semantic states
+Implementation source: `packages/theme/tokens.json`; `node scripts/generate-theme.mjs` generates the shared web variables and Flutter palette. Control borders, status shades and focus mappings are engineering accessibility choices, not new founder business decisions. Subtle card borders are decorative; controls use a stronger outline. Status always retains its text label.
+
+## 3.3 Founder-approved Flutter mobile direction (2026-11-20)
+
+The latest generated SAHA customer mobile mockup is the approved visual reference. Its image file was not found in this workspace during implementation; exact image comparison remains pending receipt of that reference. This does not revoke the approved written visual direction.
+
+**APPROVED:** Premium, modern, energetic and spacious mobile presentation; bold heading hierarchy; rounded field cards, prominent visual hero, large touch targets and rounded bottom navigation. Use authentic field photos when verified media exists. Never substitute unrelated images as a real field photo or fabricate ratings, locations, prices or booking outcomes. Hero emphasis does not mean paid Featured ranking. Light is Option A (Calm Green); dark is Option B (Sporty Green + Volt Lime), using the shared semantic tokens above. The existing dashboard design remains approved.
+
+Reusable mobile components include field cards, search/filter controls, availability selectors, booking progress/status displays and loading/empty/error/success feedback. Arabic RTL and Turkish/English localization remain mandatory. Exact font families, animation timings and individual screen compositions remain proposed unless separately approved. This visual decision changes no booking, payment, authentication or subscription rule.
+
+## 3.4 Semantic states
 
 | State | Text + icon | Suggested treatment |
 |---|---|---|
@@ -380,7 +392,7 @@ All components have: default/hover/focus/pressed/disabled/loading/error states a
 | Direct owner→Saha subscription transfer | Separate beneficiary and separate proof workflow |
 | Saha→owner promo reimbursement | Separate ledger and proof workflow |
 | Receipt uploaded ≠ verified | Show “Pending verification,” never “Paid” |
-| Initial hold 15/5 minutes | Visible server-based deadline |
+| Initial hold 15 minutes (D38) | Visible server-based deadline |
 | Rejected receipt retry 30min | Show deadline, reason, replacement CTA |
 | Underpayment 30min, max 2 additional | Show exact difference, remaining attempts |
 | 50% deposit rounded up | Show deposit and remaining balance with integer math |
@@ -535,7 +547,7 @@ apps/
 | UX-T18 | P0 | Deposit uses 50% rounded up and remaining amount accurately. |
 | UX-T19 | P0 | Promo input is unavailable/cleared on deposit and manual bookings. |
 | UX-T20 | P0 | One eligible code is applied only to full-upfront app checkout. |
-| UX-T21 | P0 | Initial hold shows authoritative 15min or 5min deadline. |
+| UX-T21 | P0 | Initial hold shows the authoritative 15min deadline (D38). |
 | UX-T22 | P0 | Receipt upload does not visually imply verified payment. |
 | UX-T23 | P0 | Upload rejects wrong MIME/oversize/unscanned proof. |
 | UX-T24 | P0 | Rejected receipt shows reason and 30min retry deadline. |
@@ -582,7 +594,7 @@ apps/
 
 # 21. Founder visual review checklist
 
-- [ ] Approve or replace proposed field-green/neutral brand palette.
+- [x] Founder approved Calm Green light and Sporty Dark + Volt Lime dark palettes (2026-11-20).
 - [ ] Choose logo/icon direction and approved fonts.
 - [ ] Confirm whether dark mode is required at launch or deferred.
 - [ ] Review proposed mobile bottom tabs and owner/admin sidebar organization.

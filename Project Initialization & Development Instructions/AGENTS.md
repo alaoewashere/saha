@@ -70,10 +70,10 @@ Read the following documents **in order**, and create a concise requirements map
 - Search ranking combines proximity, rating and availability; **no paid placement in MVP**.
 - Bookings use aligned **60-minute slots**, with 1–3 consecutive hours per booking, at least 30 minutes ahead, through the **end of the 14th calendar day** in the field's timezone.
 - Inventory claims must be **atomic**, including customer holds, manual/phone bookings, blocked hours and reschedules. Do not implement double-booking prevention using client-side checks or a non-locking `SELECT`.
-- Initial customer hold: 15 minutes when start is more than 60 minutes away; 5 minutes when start is 30–60 minutes away. Receipt successfully accepted before expiry preserves the slot pending owner review.
+- Initial customer hold: 15 minutes for every eligible start at least 30 minutes away (D38 supersedes the former near-start 5-minute hold). Receipt successfully accepted before expiry preserves the slot pending owner review.
 - Rejected receipt: protect slot for a **30-minute retry**; then release if no valid replacement. Underpayment correction has a separate 30-minute window and at most two additional receipt attempts, per booking specification.
 - **Only verified receipt of actual funds** permits owner confirmation. An uploaded screenshot alone does not confirm payment. Never auto-confirm or auto-cancel merely because owner review is overdue; escalate as specified.
-- One active initial hold/customer; abuse restrictions and overrides must follow the booking spec.
+- One active booking/customer; expired initial holds do not trigger a booking cooldown (D37). Any separate fraud restriction must follow the booking spec and its evidence-review requirements.
 
 ### 3.3 Customer-to-owner payments, refunds and changes
 

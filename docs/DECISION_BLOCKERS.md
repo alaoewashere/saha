@@ -7,6 +7,8 @@ As of Phase 0, all founder D01–D31 decisions are resolved. Items below are not
 | ID  | Issue                                                                                                      | Impact                                | Required resolution                                                                                                                                   |
 | --- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | B01 | Verified partial customer funds remain after an underpayment correction window closes without full payment | Phase 4 terminal booking/refund state | Founder must specify disposition and customer/owner obligations; legal review may constrain the answer. Never auto-keep, auto-refund or auto-confirm. |
+| B02 | Reschedule price-difference timing/outcome conflicts across approved specifications | Booking change approval and money transfer | See `14_PENDING_DECISIONS.md` §7. Show the price delta before a decision; do not finalize price-changing reschedules until proof timing, lower-price/refund treatment, coupon behavior and approval sequence are reconciled. |
+| B03 | Subscription-proof visibility differs between approved specifications | Owner proof viewer and Storage authorization | See `14_PENDING_DECISIONS.md` §7. Until resolved, only Super Admin may access proof files; owners see their own submission status and decision. |
 
 ## External, product and operational dependencies
 

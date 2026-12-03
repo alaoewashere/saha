@@ -1,0 +1,605 @@
+/* SAHA visual system: Apple gallery neutrals with the approved green action accent. */
+:root {
+  --font-display: 'Inter', 'Noto Sans Arabic', Arial, sans-serif;
+  --font-body: 'Inter', 'Noto Sans Arabic', Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body-small);
+  line-height: var(--body-line-height);
+  letter-spacing: var(--body-tracking);
+}
+
+:lang(ar),
+[dir='rtl'] {
+  letter-spacing: 0;
+  font-family: 'Noto Sans Arabic', 'Inter', Arial, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+label,
+small,
+button,
+input,
+select,
+textarea,
+table {
+  font-family: inherit;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--ink);
+  letter-spacing: 0;
+  line-height: var(--heading-line-height);
+}
+
+h1 {
+  font-size: clamp(var(--text-feature-heading), 4vw, 48px);
+  font-weight: 600;
+}
+
+h2 {
+  font-size: var(--section-heading-size);
+  font-weight: 600;
+}
+
+h3 {
+  font-size: var(--card-heading-size);
+  font-weight: 600;
+}
+
+p,
+.muted,
+.field-hint {
+  color: var(--muted);
+}
+
+a {
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--link-hover);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[role='combobox']:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.web-topbar {
+  min-height: var(--spacing-16);
+  height: auto;
+  padding: var(--spacing-4) var(--spacing-8);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.workspace-sidebar {
+  background: var(--surface);
+  border-color: var(--border);
+  padding: var(--spacing-8) var(--spacing-5);
+}
+
+.workspace-label,
+.eyebrow {
+  color: var(--muted);
+  letter-spacing: 0;
+  font-size: var(--text-compact-control);
+  font-weight: 500;
+}
+
+.sidebar-link {
+  min-height: var(--touch-target);
+  border-radius: var(--radius-pill);
+  padding-inline: var(--spacing-4);
+  color: var(--muted);
+  font-size: var(--text-compact-control);
+}
+
+.sidebar-link:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.sidebar-link.is-active {
+  background: var(--surface-muted);
+  color: var(--link);
+  font-weight: 600;
+}
+
+.shell {
+  max-width: 1440px;
+  padding: var(--spacing-8);
+}
+
+.card,
+.mini-card,
+.owner-panel,
+.owner-stat-card {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.card,
+.mini-card {
+  padding: var(--card-padding);
+}
+
+.owner-stat-card {
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.owner-stat-card[href]:hover,
+.admin-module-link:hover {
+  transform: none;
+  border-color: var(--control-border);
+}
+
+.owner-stat-icon,
+.owner-field-mark,
+.workspace-avatar,
+.brand-symbol {
+  background: var(--surface-muted);
+  color: var(--steel);
+  border-radius: var(--radius-card);
+}
+
+.admin-stat strong,
+.owner-money-totals strong {
+  color: var(--ink);
+}
+
+.owner-money-panel {
+  background: var(--surface-muted);
+}
+
+.primary-button,
+button[type='submit'],
+.booking-filters > button,
+.mini-card form button:not([role='combobox']) {
+  min-height: var(--touch-target);
+  padding: var(--spacing-3) var(--spacing-5);
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+  font-size: var(--text-compact-control);
+  font-weight: 500;
+  line-height: 1.33;
+  letter-spacing: 0;
+}
+
+.primary-button:hover:not(:disabled),
+button[type='submit']:hover:not(:disabled),
+.booking-filters > button:hover:not(:disabled),
+.mini-card form button:not([role='combobox']):hover {
+  color: var(--on-primary);
+  background: var(--primary-hover);
+}
+
+.secondary-button,
+.icon-button {
+  min-height: var(--touch-target);
+  padding: var(--spacing-2) var(--spacing-5);
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+  font-size: var(--text-compact-control);
+}
+
+.icon-button {
+  width: var(--touch-target);
+  padding: var(--spacing-2);
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-text-button,
+.auth-secondary-link {
+  color: var(--link);
+}
+
+input,
+textarea,
+select,
+.auth-input,
+.select-trigger,
+.booking-filters input[type='date'] {
+  min-height: var(--touch-target);
+  padding: var(--spacing-3) var(--spacing-5);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-input);
+  box-shadow: none;
+  font-size: var(--text-body-small);
+}
+
+textarea {
+  border-radius: var(--radius-link);
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+.select-trigger[data-state='open'] {
+  border-color: var(--primary);
+  box-shadow: none;
+}
+
+.select-content,
+dialog {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.select-option {
+  min-height: var(--touch-target);
+  border-radius: var(--radius-pill);
+}
+
+.select-option[data-highlighted],
+.select-option[data-state='checked'] {
+  color: var(--ink);
+  background: var(--surface-muted);
+}
+
+.select-option[data-state='checked'] .select-check,
+.select-check {
+  color: var(--primary);
+}
+
+.auth-layout {
+  max-width: var(--content-max-width);
+}
+
+.auth-brand-panel {
+  background: var(--surface-muted);
+  color: var(--ink);
+  border-radius: var(--radius-card);
+}
+
+.auth-brand-panel::before,
+.panel-grain {
+  display: none;
+}
+
+.panel-pill {
+  color: var(--ink);
+  border-color: var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.panel-pill .live-dot,
+.live-dot {
+  background: var(--steel);
+  box-shadow: none;
+}
+
+.panel-index,
+.panel-features span,
+.panel-copy p,
+.panel-features p {
+  color: var(--muted);
+}
+
+.panel-copy h2 {
+  color: var(--ink);
+  letter-spacing: 0;
+  font-weight: 600;
+}
+
+.panel-features {
+  border-color: var(--border);
+}
+
+.pitch-art {
+  transform: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.pitch-lines,
+.pitch-center,
+.pitch-half,
+.pitch-goal {
+  border-color: var(--steel);
+}
+
+.pitch-half {
+  border-inline: 0;
+}
+
+.pitch-marker,
+.marker-one,
+.marker-two,
+.marker-three {
+  background: var(--ink);
+}
+
+.status,
+.booking-status,
+.status-pill,
+.unavailable-pill,
+.owner-status-muted {
+  display: inline;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--text-body-small);
+  font-weight: 500;
+  white-space: normal;
+}
+
+.booking-status::before {
+  display: none;
+}
+
+.booking-status[data-status='confirmed'],
+.booking-status[data-status='manual_confirmed'],
+.status-pill[data-status='approved'],
+.status-pill[data-status='published'],
+.status-pill[data-status='confirmed'],
+.owner-fields-list .owner-status-published,
+.connected-pill {
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+}
+
+.booking-status[data-status='receipt_review'],
+.booking-status[data-status='hold'],
+.booking-status[data-status='receipt_retry'],
+.status[data-status='pending'],
+.status-pill[data-status='pending'],
+.status-pill[data-status='submitted'],
+.status-pill[data-status='changes_requested'] {
+  color: var(--warning);
+}
+
+.booking-status[data-status='rejected'],
+.booking-status[data-status='cancelled'],
+.booking-status[data-status='expired'],
+.status[data-status='rejected'],
+.status-pill[data-status='rejected'],
+.status-pill[data-status='suspended'],
+.danger-button {
+  color: var(--error) !important;
+}
+
+.booking-status[data-status='info'],
+.status[data-status='info'],
+.status-pill[data-status='info'] {
+  color: var(--info);
+}
+
+.owner-upcoming-list li,
+.owner-fields-list li,
+.owner-unavailable-panel li,
+.module-status-list li {
+  border-color: var(--border);
+}
+
+.owner-fields-list .status {
+  padding: 0;
+}
+
+.booking-tabs {
+  gap: var(--spacing-2);
+}
+
+.booking-tabs a {
+  min-height: var(--touch-target);
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--spacing-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+}
+
+.booking-tabs a[aria-current='page'] {
+  color: var(--link);
+  background: var(--surface-muted);
+  border: 0;
+}
+
+.table-scroll {
+  border-radius: var(--radius-link);
+}
+
+th,
+td {
+  border-color: var(--border);
+  font-size: var(--text-compact-control);
+}
+
+th {
+  color: var(--muted);
+  background: var(--surface-muted);
+}
+
+tbody tr:hover {
+  background: var(--surface-muted);
+}
+
+.auth-feedback,
+.feedback,
+.owner-dashboard-alert {
+  color: var(--ink);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.auth-feedback svg,
+.owner-dashboard-alert > svg {
+  color: var(--muted);
+}
+
+.empty-state {
+  padding: var(--spacing-8);
+  border-radius: var(--radius-card);
+  color: var(--muted);
+}
+
+.empty-state svg {
+  color: var(--steel);
+}
+
+.skeleton {
+  background: var(--surface-muted);
+  background-image: none;
+  border-radius: var(--radius-card);
+  animation: none;
+}
+
+.admin-navigation {
+  border-color: var(--border);
+}
+
+.admin-navigation-links a {
+  min-height: var(--touch-target);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+}
+
+.admin-navigation-links a:hover {
+  color: var(--link);
+  background: var(--surface-muted);
+}
+
+.application-heading {
+  align-items: center;
+}
+
+.record-details dt {
+  color: var(--muted);
+}
+
+.owner-panel-heading > a,
+.owner-stat-link {
+  color: var(--link);
+}
+
+.access-code-list {
+  display: grid;
+  gap: var(--spacing-3);
+  margin: 0;
+  padding-inline-start: var(--spacing-6);
+}
+
+.access-code-list li {
+  padding: var(--spacing-4);
+  color: var(--ink);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-link);
+  font-size: var(--text-body-small);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.owner-overview .owner-stat-card,
+.owner-overview .owner-panel {
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.owner-overview .owner-stat-card {
+  padding: var(--card-padding);
+}
+
+.owner-overview .owner-money-panel {
+  background: var(--surface-muted);
+}
+
+.owner-overview .owner-status-muted {
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+}
+
+.owner-overview .owner-fields-list .owner-status-published {
+  color: var(--ink);
+  background: transparent;
+}
+
+.owner-overview .status[data-status='pending'] {
+  color: var(--warning);
+}
+
+.owner-overview .status[data-status='rejected'] {
+  color: var(--error);
+}
+
+@media (max-width: 760px) {
+  .shell {
+    padding: var(--spacing-5);
+  }
+
+  .web-topbar {
+    padding-inline: var(--spacing-4);
+  }
+
+  .workspace-sidebar {
+    width: min(84vw, var(--mobile-navigation-width));
+  }
+
+  .workspace-frame > .workspace-body {
+    margin-inline-start: 0;
+  }
+
+  .admin-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

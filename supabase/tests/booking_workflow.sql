@@ -1,0 +1,58 @@
+BEGIN;
+CREATE FUNCTION pg_temp.assert_true(v boolean,label text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF v IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label; END IF; END $$;
+INSERT INTO auth.users(id,phone,phone_confirmed_at) SELECT ('b1000000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,'+964770000000'||i,now() FROM generate_series(1,3) i;
+INSERT INTO public.cities(id,market_id,name) VALUES('b2000000-0000-4000-8000-000000000001','IQ','Workflow Test');
+INSERT INTO public.venues(id,market_id,city_id,display_name,publication_status,hourly_price_minor) VALUES('b3000000-0000-4000-8000-000000000001','IQ','b2000000-0000-4000-8000-000000000001','Workflow Test','published',30000);
+INSERT INTO public.venue_memberships(user_id,venue_id,role,grant_reason) VALUES('b1000000-0000-4000-8000-000000000001','b3000000-0000-4000-8000-000000000001','venue_admin','isolated workflow owner');
+INSERT INTO auth.sessions(id,user_id) SELECT ('b5000000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,('b1000000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid FROM generate_series(1,3) i;
+INSERT INTO app_private.session_activity(session_id,user_id,role,issued_at,last_seen_at) SELECT id,user_id,CASE WHEN user_id='b1000000-0000-4000-8000-000000000001' THEN 'venue_admin' ELSE 'customer' END,created_at,now() FROM auth.sessions WHERE id::text LIKE 'b5000000%';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims','{"sub":"b1000000-0000-4000-8000-000000000001","role":"authenticated","session_id":"b5000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
+SELECT public.owner_set_weekly_hours('b3000000-0000-4000-8000-000000000001',extract(dow from now()+interval '2 days')::smallint,'00:00','23:00');
+SELECT public.owner_create_manual_booking('b3000000-0000-4000-8000-000000000001',date_trunc('day',now()+interval '2 days')+interval '10 hours','Manual test',NULL,'b6000000-0000-4000-8000-000000000001');
+SELECT public.owner_create_manual_booking('b3000000-0000-4000-8000-000000000001',date_trunc('day',now()+interval '2 days')+interval '10 hours','Manual test',NULL,'b6000000-0000-4000-8000-000000000001');
+SELECT pg_temp.assert_true((SELECT count(*)=1 FROM public.bookings),'manual retry is idempotent');
+SELECT public.owner_block_slot('b3000000-0000-4000-8000-000000000001',date_trunc('day',now()+interval '2 days')+interval '11 hours','Closed');
+DO $$ BEGIN BEGIN PERFORM public.owner_create_manual_booking('b3000000-0000-4000-8000-000000000001',date_trunc('day',now()+interval '2 days')+interval '11 hours','Blocked test'); RAISE EXCEPTION 'blocked booking accepted'; EXCEPTION WHEN exclusion_violation THEN NULL; END; END $$;
+RESET ROLE;
+-- Seed only unreachable customer checkout records to test the downstream state machine.
+INSERT INTO public.bookings(id,venue_id,customer_id,created_by,booking_kind,status,slot_start,slot_end,currency_code,amount_due_minor,payment_choice,hold_expires_at)
+SELECT ('b4000000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,'b3000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000002','b1000000-0000-4000-8000-000000000002','customer','hold',date_trunc('day',now()+interval '2 days')+make_interval(hours=>12+i),date_trunc('day',now()+interval '2 days')+make_interval(hours=>13+i),'IQD',15000,'deposit_50',now()+CASE WHEN i=1 THEN interval '15 minutes' ELSE interval '-1 minute' END FROM generate_series(1,2) i;
+INSERT INTO public.booking_slot_claims(venue_id,slot_start,booking_id) SELECT venue_id,slot_start,id FROM public.bookings WHERE id::text LIKE 'b4000000%';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims','{"sub":"b1000000-0000-4000-8000-000000000002","role":"authenticated","session_id":"b5000000-0000-4000-8000-000000000002","aal":"aal1"}',true);
+INSERT INTO storage.objects(bucket_id,name) VALUES('booking-receipts','b1000000-0000-4000-8000-000000000002/b4000000-0000-4000-8000-000000000001/first.png');
+SELECT public.customer_submit_booking_receipt('b4000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000002/b4000000-0000-4000-8000-000000000001/first.png');
+SELECT public.customer_submit_booking_receipt('b4000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000002/b4000000-0000-4000-8000-000000000001/first.png');
+SELECT pg_temp.assert_true((SELECT status='receipt_review' FROM public.bookings WHERE id='b4000000-0000-4000-8000-000000000001'),'upload is not confirmation');
+SELECT set_config('request.jwt.claims','{"sub":"b1000000-0000-4000-8000-000000000003","role":"authenticated","session_id":"b5000000-0000-4000-8000-000000000003","aal":"aal1"}',true);
+SELECT pg_temp.assert_true(NOT EXISTS(SELECT 1 FROM public.bookings),'unrelated customer cannot read');
+SELECT pg_temp.assert_true(NOT EXISTS(SELECT 1 FROM storage.objects),'unrelated customer cannot read proof');
+DO $$ BEGIN BEGIN INSERT INTO storage.objects(bucket_id,name) VALUES('booking-receipts','b1000000-0000-4000-8000-000000000002/b4000000-0000-4000-8000-000000000001/spoof.png'); RAISE EXCEPTION 'spoofed upload accepted'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; END $$;
+SELECT set_config('request.jwt.claims','{"sub":"b1000000-0000-4000-8000-000000000001","role":"authenticated","session_id":"b5000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
+SELECT public.owner_decide_booking_receipt(id,'reject','Unreadable',NULL) FROM public.booking_receipts WHERE storage_path LIKE '%/first.png';
+SELECT pg_temp.assert_true((SELECT status='receipt_retry' AND hold_expires_at>now()+interval '29 minutes' AND hold_expires_at<=now()+interval '31 minutes' FROM public.bookings WHERE id='b4000000-0000-4000-8000-000000000001'),'30 minute replacement window');
+SELECT set_config('request.jwt.claims','{"sub":"b1000000-0000-4000-8000-000000000002","role":"authenticated","session_id":"b5000000-0000-4000-8000-000000000002","aal":"aal1"}',true);
+INSERT INTO storage.objects(bucket_id,name) VALUES('booking-receipts','b1000000-0000-4000-8000-000000000002/b4000000-0000-4000-8000-000000000001/second.png');
+SELECT public.customer_submit_booking_receipt('b4000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000002/b4000000-0000-4000-8000-000000000001/second.png');
+SELECT set_config('request.jwt.claims','{"sub":"b1000000-0000-4000-8000-000000000001","role":"authenticated","session_id":"b5000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
+SELECT public.owner_decide_booking_receipt(id,'verify','Actual funds checked',15000) FROM public.booking_receipts WHERE storage_path LIKE '%/second.png';
+SELECT public.owner_decide_booking_receipt(id,'verify','Actual funds checked',15000) FROM public.booking_receipts WHERE storage_path LIKE '%/second.png';
+SELECT pg_temp.assert_true((SELECT count(*)=1 FROM public.booking_payment_events WHERE event_type='funds_verified'),'duplicate verification produces one event');
+SELECT pg_temp.assert_true((SELECT status='confirmed' FROM public.bookings WHERE id='b4000000-0000-4000-8000-000000000001'),'funds confirmation');
+SELECT pg_temp.assert_true((SELECT count(*)=2 FROM storage.objects),'owner reads both private receipts');
+DO $$ BEGIN
+ BEGIN PERFORM public.owner_decide_booking_receipt((SELECT id FROM public.booking_receipts WHERE storage_path LIKE '%/second.png'),'reject','Cannot reverse confirmed payment'); RAISE EXCEPTION 'confirmed receipt was reversed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+SELECT public.owner_set_weekly_hours('b3000000-0000-4000-8000-000000000001',extract(dow from now()+interval '2 days')::smallint,'08:00','09:00');
+SELECT pg_temp.assert_true((SELECT count(*)=1 FROM public.bookings WHERE status='manual_confirmed'),'hours changes preserve existing booking');
+
+RESET ROLE;
+SELECT pg_temp.assert_true(public.expire_booking_holds()=1,'expired hold releases claim');
+SELECT pg_temp.assert_true(public.expire_booking_holds()=0,'expiry idempotent');
+SET LOCAL ROLE anon;
+SELECT set_config('request.jwt.claims','{"role":"anon"}',true);
+SELECT pg_temp.assert_true(EXISTS(SELECT 1 FROM public.browse_venue_slots('b3000000-0000-4000-8000-000000000001',(now()+interval '2 days')::date)),'anonymous availability reads');
+DO $$ BEGIN BEGIN PERFORM * FROM public.bookings; RAISE EXCEPTION 'anonymous private read accepted'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; END $$;
+RESET ROLE;
+ROLLBACK;

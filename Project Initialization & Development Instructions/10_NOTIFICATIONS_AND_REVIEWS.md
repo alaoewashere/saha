@@ -171,9 +171,9 @@ This file defines **transactional notifications**, in-app inboxes, web push, opt
 **PROPOSED DEFAULT for founder review:** 24 hours and 2 hours before confirmed booking start, but skip reminders when lead time is shorter or booking cancelled. The user may opt out of optional reminder push where permitted, while critical transactional inbox updates remain available.
 
 ## 8.3 Receipt/hold deadlines
-- Initial hold: 15min if match start >60min away, 5min if start 30–60min away.
+- Initial hold: 15min for every eligible start at least 30min away (D38).
 - Receipt uploaded before hold expiry and registered after scanning protects slot pending owner verification.
-- Rejected receipt: 30min protected replacement window. Timeout releases slot and does **not** count toward initial-hold abuse count.
+- Rejected receipt: 30min protected replacement window. Timeout releases the slot and does not create an account-level booking cooldown (D37).
 - Underpayment: 30min correction, max 2 additional receipt attempts.
 - Owner verification escalation: earlier of 30min after receipt upload or 60min before match; immediate when uploaded inside 60min. If unresolved after match end, Super Admin escalation; **never auto-confirm/cancel**.
 - Customer reschedule: owner decision within 30min; if additional money required, 15min difference-proof window and owner verifies funds before finalizing.

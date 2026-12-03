@@ -1,62 +1,35 @@
 'use client';
-
-import { locales, messages, type Locale } from '@saha/localization';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-
-type Theme = 'system' | 'light' | 'dark';
-
-export function Preferences({
+import { WebFrame } from '@saha/ui/controls';
+import { usePathname } from 'next/navigation';
+import { OwnerShell } from './dashboard/owner-shell';
+export function SiteFrame({
   locale,
-  copy,
+  children,
+  initialTheme,
+  accountEmail,
+  accountId,
+  pendingReceiptCount,
 }: {
-  locale: Locale;
-  copy: (typeof messages)[Locale];
+  locale: string;
+  children: React.ReactNode;
+  initialTheme?: string;
+  accountEmail?: string;
+  accountId?: string;
+  pendingReceiptCount?: number | null;
 }) {
-  const router = useRouter();
-  const [theme, setTheme] = useState<Theme>('system');
-
-  useEffect(() => {
-    const saved = localStorage.getItem('saha-theme');
-    queueMicrotask(() =>
-      setTheme(saved === 'light' || saved === 'dark' ? saved : 'system'),
-    );
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('saha-theme', theme);
-  }, [theme]);
-
+  const pathname = usePathname();
+  if (/^\/(en|tr|ar)\/onboarding(?:\/|$)/.test(pathname)) return <>{children}</>;
+  if (/^\/(en|tr|ar)\/dashboard(?:\/|$)/.test(pathname))
+    return <OwnerShell locale={locale} initialTheme={initialTheme} accountId={accountId} pendingReceiptCount={pendingReceiptCount}>{children}</OwnerShell>;
   return (
-    <nav className="preferences" aria-label="Preferences">
-      <label>
-        <span>{copy.language}</span>
-        <select
-          value={locale}
-          onChange={(event) => {
-            document.cookie = `saha-locale=${event.target.value}; Path=/; SameSite=Lax`;
-            router.push(`/${event.target.value}`);
-          }}
-        >
-          {locales.map((option) => (
-            <option key={option} value={option}>
-              {option.toUpperCase()}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        <span>{copy.theme}</span>
-        <select
-          value={theme}
-          onChange={(event) => setTheme(event.target.value as Theme)}
-        >
-          <option value="system">{copy.system}</option>
-          <option value="light">{copy.light}</option>
-          <option value="dark">{copy.dark}</option>
-        </select>
-      </label>
-    </nav>
+    <WebFrame
+      locale={locale}
+      admin={false}
+      pathname={pathname}
+      initialTheme={initialTheme}
+      accountEmail={accountEmail}
+    >
+      {children}
+    </WebFrame>
   );
 }

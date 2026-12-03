@@ -1,11 +1,11 @@
 # SAHA — Decision Register and Outstanding Launch Dependencies
 
 **Document:** `14_PENDING_DECISIONS.md`  
-**Status:** Founder decisions 01–31 RESOLVED; external verification and implementation dependencies remain OPEN  
+**Status:** Founder decisions D01–D39 recorded; external verification and implementation dependencies remain OPEN
 **Date:** 2026-11-17  
 **Scope:** Saha customer application (Flutter), venue owner dashboard and Super Admin dashboard (Next.js), Supabase backend, Iraq and Türkiye markets.
 
-> **Important:** This is a decision register, not a list of 31 unanswered questions. The founder explicitly approved all 31 decisions below. Do not reopen or override these decisions during implementation without an explicit change request. Remaining OPEN items are operational, legal, vendor, and engineering validations—not implicit permission to invent business policy.
+> **Important:** This is a decision register, not a list of unanswered questions. The founder has explicitly approved the decisions below. Do not reopen or override them during implementation without an explicit change request. Remaining OPEN items are operational, legal, vendor, and engineering validations—not implicit permission to invent business policy.
 
 ## 1. Approved founder decisions (RESOLVED)
 
@@ -127,3 +127,26 @@ The following are previously approved Saha requirements and must remain consiste
 - **Founder decisions pending from this questionnaire:** 0
 - **Outstanding execution/validation dependencies:** O01–O15
 - **Next planned document:** `AGENTS.md` — coding-agent instructions, repository conventions, task sequencing, cross-document precedence, security constraints, and definition of done.
+
+## 6. Supplemental founder-approved decision (2026-11-20)
+
+| ID | Decision | Approved requirement |
+|---|---|---|
+| D32 | Venue Owner sign-in methods | Venue Owners may choose phone OTP or passwordless email OTP at sign-in. Email OTP must not create users and is not account recovery or phone-change verification. Fresh phone verification remains required for sensitive payment-destination actions. Super Admin email/password + mandatory TOTP is unchanged. |
+
+Treat D32 as the historical 2026-11-20 owner sign-in decision; its owner-authentication method is superseded by D33. It does not change customer authentication or the other D01–D31 decisions.
+
+| ID | Decision | Approved requirement |
+|---|---|---|
+| D33 | Venue Owner email/password and self-registration (2026-11-22; sign-in method superseded by D35) | Venue Owners may create an account. Signup creates an Auth identity only; it grants no owner role, venue membership, Super Admin access, or publication rights. The owner submits an application and must pass the existing Super Admin review/linking/activation rules before operating a field. Customer authentication, sensitive owner phone verification, and Super Admin authentication are unchanged. D35 supersedes D33 only on the owner sign-in method. |
+| D34 | Owner name and contact details during onboarding (2026-11-22) | After sign-in, the venue owner enters their full name and a contact phone number in the About You onboarding step. Do not repeat the already authenticated email as an editable or read-only onboarding field; it remains the Auth account identity. The selected Iraq/Türkiye market determines the phone prefix. Save the entered name to the authenticated owner's existing `profiles.display_name` and include it in the same trusted transaction as the venue application. This adds no new identity, authorization, or venue-approval rule. |
+| D35 | Venue Owner passwordless email magic links (2026-11-25) | Venue owners enter an email address and receive a one-time magic link for sign-in and self-registration. Opening the link confirms the email and authenticates the user; a new Auth identity may be created. Registration alone grants no owner role, venue membership, access to another user's application, Super Admin access, or publication rights. Owners must submit an application and pass existing Super Admin review/linking/activation rules before operating a field. This supersedes D33 only on the owner sign-in method. Customer authentication, sensitive owner phone verification, and Super Admin authentication are unchanged. |
+| D36 | Venue Owner Google OAuth option (2026-11-25) | Add Google OAuth sign-in and self-registration as an additional owner method alongside D35 email magic links. OAuth may create an Auth identity but grants no owner role, venue membership, access to another user's application, Super Admin access, or publication rights. Existing application review/linking/activation rules remain. Google provider credentials and redirect allow-list entries must be configured in Supabase. Customer authentication, sensitive owner phone verification, and Super Admin authentication are unchanged. |
+| D37 | Remove expired-hold booking cooldown (2026-11-27) | Do not block customer booking creation because three initial holds expired within a rolling 24-hour period; remove `booking_hold_restriction_active` enforcement and its Super Admin override path. Keep expiry events as history/analytics and keep the one-active-booking rule. If a legacy backend still returns the retired error, explain the 3 expired holds in the last 24 hours instead of showing a connection error. |
+| D38 | Uniform 15-minute booking hold (2026-11-29) | Use a 15-minute initial hold for every eligible slot at least 30 minutes ahead. Remove the former 5-minute near-start hold. The receipt upload deadline, 30-minute rejected-receipt retry, minimum lead, and other booking rules are unchanged. Update approved specifications, tests, and the forward migration; do not edit an already-applied migration. |
+| D39 | Temporary Super Admin publication exception while owner SMS/OTP is unavailable (2026-12-01) | A Super Admin may publish an otherwise eligible field after independently checking the submitted payment destination through a trusted source, explicitly attesting to that check, and recording a non-sensitive reason in immutable audit history. Scope the bypass to that field's publication record; do not set or imply owner phone verification. Require the current manual-check record for every unverified owner phone regardless of the separate owner payment-edit OTP setting. Do not change that setting (Development read-back: false on 2026-12-01), customer booking OTP or other publication checks; do not enable Cloud Phone Auth. Remove this temporary publication exception when secure owner SMS/OTP is restored. |
+
+## 7. Follow-up implementation blockers
+
+- **B02 — Reschedule price-difference outcomes:** `05_BOOKING_AND_PAYMENT_ENGINE.md` §§12.1–12.2 leaves the difference-payment window and owner approval sequencing open; `07_DATABASE_AND_BACKEND_v2.1.md` §6.1 specifies a 15-minute positive-difference proof window; `06_SUBSCRIPTIONS_AND_DISCOUNTS_v2.0.md` §6.2 leaves coupon treatment and exceptional partial refunds open. Show the proposed difference before a decision, but do not finalize a changed booking involving a price difference until those policies are reconciled.
+- **B03 — Subscription proof visibility:** `06_SUBSCRIPTIONS_AND_DISCOUNTS_v2.0.md` §4.3 permits the assigned owner to view their proof, while `07_DATABASE_AND_BACKEND_v2.1.md` §11 marks subscription proofs Super-Admin-only. Until resolved, keep evidence private to Super Admin and expose only the owner's own submission status and decision.
