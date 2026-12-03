@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Icon, SahaWordmark } from '@saha/ui';
 import { adminDashboardMessages, type AdminDashboardLocale } from '../lib/admin-dashboard-messages';
+import { createSupabaseBrowserClient } from '../lib/supabase/browser';
 
 type NavKey = 'home' | 'applications' | 'fields' | 'bookings' | 'people' | 'money' | 'support' | 'reports' | 'settings';
 
@@ -68,6 +69,7 @@ function DashboardLink({
   return (
     <Link
       href={`/${locale}/admin${item.href}`}
+      prefetch
       className={`admin-nav-link${active ? ' is-active' : ''}${compact ? ' is-compact' : ''}`}
       aria-current={active ? 'page' : undefined}
       onClick={onClick}
@@ -101,11 +103,30 @@ export function AdminDashboardShell({
   const [moreOpen, setMoreOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
   const [theme, setTheme] = useState<'system' | 'light' | 'dark'>(initialTheme);
+  const [liveApplicationCount, setLiveApplicationCount] = useState<number | null>(applicationCount ?? null);
+  const [livePaymentCount, setLivePaymentCount] = useState<number | null>(paymentCount ?? null);
   const heading = useMemo(() => pageHeading(pathname, locale), [pathname, locale]);
   const counts: Partial<Record<NavKey, number | null>> = {
-    applications: applicationCount,
-    money: paymentCount,
+    applications: liveApplicationCount,
+    money: livePaymentCount,
   };
+
+  useEffect(() => {
+    if (applicationCount != null && paymentCount != null) return;
+    let current = true;
+    const client = createSupabaseBrowserClient();
+    void Promise.all([
+      client.from('venue_applications').select('id', { count: 'exact', head: true }).eq('status', 'submitted'),
+      client.rpc('admin_list_subscription_payment_proofs'),
+    ]).then(([applications, proofs]) => {
+      if (!current) return;
+      if (!applications.error) setLiveApplicationCount(applications.count ?? 0);
+      if (!proofs.error) {
+        setLivePaymentCount((proofs.data ?? []).filter((proof: { status?: string }) => proof.status === 'pending').length);
+      }
+    }).catch(() => undefined);
+    return () => { current = false; };
+  }, [applicationCount, paymentCount]);
 
   useEffect(() => {
     if (!moreOpen && !languageOpen) return;
@@ -177,6 +198,7 @@ export function AdminDashboardShell({
                     <Link
                       key={value}
                       href={pathname.replace(/^\/(en|tr|ar)(?=\/|$)/, `/${value}`)}
+                      prefetch
                       aria-current={value === locale ? 'true' : undefined}
                       onClick={() => setLanguageOpen(false)}
                     >

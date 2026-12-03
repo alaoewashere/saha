@@ -127,6 +127,14 @@ html[data-theme="dark"] .admin-v2 {
 }
 .admin-nav-link.is-active .admin-nav-count { background: var(--onG); }
 .admin-sign-out { margin-block-start: auto; }
+.admin-route-loading { display: grid; width: 100%; gap: 18px; padding-block: 4px 30px; }
+.admin-route-loading > i,
+.admin-route-loading > div { display: block; border-radius: 24px; background: var(--card); animation: admin-route-pulse 1.2s ease-in-out infinite alternate; }
+.admin-route-loading > i { width: min(38%, 300px); height: 18px; }
+.admin-route-loading > div:first-of-type { width: min(58%, 480px); height: 42px; }
+.admin-route-loading > div:nth-of-type(2) { height: 130px; }
+.admin-route-loading > div:nth-of-type(3) { height: 280px; }
+@keyframes admin-route-pulse { to { opacity: .45; } }
 
 .admin-panel {
   display: flex;
@@ -465,6 +473,7 @@ html[data-theme="dark"] .admin-v2 {
 
 @media (prefers-reduced-motion: reduce) {
   .admin-v2 *, .admin-v2 *::before, .admin-v2 *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  .admin-route-loading > i, .admin-route-loading > div { animation: none; }
 }
 
 /* Home follows the approved Administration reference composition. */

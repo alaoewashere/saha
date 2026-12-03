@@ -48,12 +48,34 @@ export function OwnerShell({ locale, initialTheme, accountId, pendingReceiptCoun
       queueMicrotask(() => setTheme(saved));
     }
   }, [initialTheme, accountId]);
+  const [liveReceiptCount, setLiveReceiptCount] = useState<number | null>(pendingReceiptCount ?? null);
   useEffect(() => {
     if (!accountId) return;
+    let current = true;
     const client = createSupabaseBrowserClient();
-    const channel = client.channel(`owner-nav-${accountId}`).on('postgres_changes', { event: '*', schema: 'public', table: 'booking_receipts' }, () => router.refresh()).subscribe();
-    return () => { void client.removeChannel(channel); };
-  }, [accountId, router]);
+    async function loadReceiptCount() {
+      const { data: memberships, error: membershipError } = await client
+        .from('venue_memberships')
+        .select('venue_id')
+        .eq('user_id', accountId)
+        .is('revoked_at', null);
+      const venueIds = (memberships ?? []).map((membership) => membership.venue_id);
+      if (membershipError || venueIds.length === 0) {
+        if (current) setLiveReceiptCount(membershipError ? null : 0);
+        return;
+      }
+      const { count, error } = await client
+        .from('booking_receipts')
+        .select('id,bookings!inner(venue_id)', { count: 'exact', head: true })
+        .eq('review_status', 'pending')
+        .in('bookings.venue_id', venueIds);
+      if (current && !error) setLiveReceiptCount(count ?? 0);
+    }
+    void loadReceiptCount().catch(() => {
+      if (current) setLiveReceiptCount(null);
+    });
+    return () => { current = false; };
+  }, [accountId, pathname]);
   useEffect(() => {
     const listener = (event: Event) => {
       const value = (event as CustomEvent<string>).detail;
@@ -81,27 +103,37 @@ export function OwnerShell({ locale, initialTheme, accountId, pendingReceiptCoun
     if (accountId) document.cookie = `saha-owner-theme-${accountId}=${next}; Path=/; SameSite=Lax; Max-Age=31536000`;
     try { localStorage.setItem(accountId ? `saha-owner-theme-${accountId}` : 'saha-theme', next); } catch { /* Cookie still persists the choice. */ }
   }
+  function nextLanguage(): Locale {
+    return language === 'en' ? 'ar' : language === 'ar' ? 'tr' : 'en';
+  }
+  function prefetchNextLanguage() {
+    const next = nextLanguage();
+    router.prefetch(`${pathname.replace(/^\/(en|tr|ar)(?=\/|$)/, `/${next}`)}${window.location.search}`);
+  }
   function cycleLanguage() {
-    const next: Locale = language === 'en' ? 'ar' : language === 'ar' ? 'tr' : 'en';
+    const next = nextLanguage();
     document.cookie = `saha-locale=${next}; Path=/; SameSite=Lax; Max-Age=31536000`;
-    router.push(`${pathname.replace(/^\/(en|tr|ar)(?=\/|$)/, `/${next}`)}${window.location.search}${window.location.hash}`);
+    const nextPath = `${pathname.replace(/^\/(en|tr|ar)(?=\/|$)/, `/${next}`)}${window.location.search}${window.location.hash}`;
+    router.prefetch(nextPath);
+    router.push(nextPath);
   }
 
   return <div className="owner-new-shell" dir={language === 'ar' ? 'rtl' : 'ltr'}>
     <nav className="owner-new-nav" aria-label={language === 'ar' ? 'التنقل الرئيسي' : language === 'tr' ? 'Ana menü' : 'Main navigation'}>
-      <Link className="owner-new-logo" href={base} aria-label="SAHA home"><SahaWordmark className="owner-new-logo-lockup" width={120} withLatin /></Link>
+      <Link className="owner-new-logo" href={base} prefetch aria-label="SAHA home"><SahaWordmark className="owner-new-logo-lockup" width={120} withLatin /></Link>
       {navKeys.map((key) => <Link
         key={key}
         className={`owner-new-nav-item${current === key ? ' is-active' : ''}`}
         href={`${base}${paths[key]}`}
+        prefetch
         aria-current={current === key ? 'page' : undefined}
-      ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{iconPaths[key]}</svg><span>{labels[language][key]}</span>{key === 'payments' && pendingReceiptCount != null && pendingReceiptCount > 0 ? <b className="owner-new-nav-count" aria-label={`${pendingReceiptCount} ${labels[language].payments}`}>{pendingReceiptCount}</b> : null}</Link>)}
+      ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{iconPaths[key]}</svg><span>{labels[language][key]}</span>{key === 'payments' && liveReceiptCount != null && liveReceiptCount > 0 ? <b className="owner-new-nav-count" aria-label={`${liveReceiptCount} ${labels[language].payments}`}>{liveReceiptCount}</b> : null}</Link>)}
     </nav>
     <div className="owner-new-panel">
       <div className="owner-new-tools">
-        <button type="button" onClick={cycleLanguage} aria-label={language === 'ar' ? 'تغيير اللغة' : language === 'tr' ? 'Dili değiştir' : 'Change language'} title="English → العربية → Türkçe"><span aria-hidden="true">{language === 'en' ? 'ع' : language === 'ar' ? 'TR' : 'EN'}</span></button>
+        <button type="button" onClick={cycleLanguage} onPointerEnter={prefetchNextLanguage} onFocus={prefetchNextLanguage} aria-label={language === 'ar' ? 'تغيير اللغة' : language === 'tr' ? 'Dili değiştir' : 'Change language'} title="English → العربية → Türkçe"><span aria-hidden="true">{language === 'en' ? 'ع' : language === 'ar' ? 'TR' : 'EN'}</span></button>
         <button type="button" onClick={cycleTheme} aria-label={language === 'ar' ? 'تغيير المظهر' : language === 'tr' ? 'Temayı değiştir' : 'Change theme'} title={theme === 'system' ? 'System' : theme === 'light' ? 'Light' : 'Dark'}><span aria-hidden="true">◐</span></button>
-        <Link href={`${base}/payments`} aria-label={language === 'ar' ? 'مراجعة الدفعات' : language === 'tr' ? 'Ödemeleri incele' : 'Review payments'}><span aria-hidden="true">🔔</span></Link>
+        <Link href={`${base}/payments`} prefetch aria-label={language === 'ar' ? 'مراجعة الدفعات' : language === 'tr' ? 'Ödemeleri incele' : 'Review payments'}><span aria-hidden="true">🔔</span></Link>
       </div>
       {children}
     </div>

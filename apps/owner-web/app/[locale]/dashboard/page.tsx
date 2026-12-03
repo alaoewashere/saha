@@ -1,7 +1,7 @@
 import { isLocale } from '@saha/localization';
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
-import { createSupabaseServerClient } from '../../../lib/supabase/server';
+import { ownerContext } from './owner-context';
 import { SessionHeartbeat } from '../../../components/session-heartbeat';
 import { dashboardCopy } from './copy';
 import { homeCopy } from './home-copy';
@@ -92,56 +92,28 @@ export default async function OwnerDashboard({
   if (!isLocale(rawLocale)) notFound();
   const locale = rawLocale as Locale;
   const t = copy[locale];
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect(`/${locale}/login`);
-  const { data: sessionActive } = await supabase.rpc('touch_current_session');
-  if (sessionActive !== true) redirect(`/${locale}/login`);
-
-  const [
-    { data: memberships, error: membershipError },
-    { data: profile, error: profileError },
-  ] = await Promise.all([
-    supabase
-      .from('venue_memberships')
-      .select(
-        'venue_id,venues!inner(id,display_name,market_id,publication_status,archived_at,currency_code,hourly_price_minor)',
-      )
-      .eq('user_id', user.id)
-      .is('revoked_at', null),
-    supabase
-      .from('profiles')
-      .select('display_name')
-      .eq('user_id', user.id)
-      .maybeSingle(),
-  ]);
-  const venues: Venue[] = (memberships ?? []).flatMap((membership) => {
-    const linked = Array.isArray(membership.venues)
-      ? membership.venues[0]
-      : membership.venues;
-    return linked
-      ? [
-          {
-            id: membership.venue_id,
-            display_name: linked.display_name,
-            market_id: linked.market_id,
-            publication_status: linked.publication_status,
-            archived_at: linked.archived_at,
-            currency_code: linked.currency_code,
-            hourly_price_minor: linked.hourly_price_minor,
-          },
-        ]
-      : [];
-  });
+  const { supabase, user, fields, error: membershipError } = await ownerContext(locale);
+  const profileRequest = supabase
+    .from('profiles')
+    .select('display_name')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  const venues: Venue[] = fields.map((field) => ({
+    id: field.id,
+    display_name: field.name,
+    market_id: field.market,
+    publication_status: field.publication,
+    archived_at: field.archivedAt,
+    currency_code: field.currency,
+    hourly_price_minor: field.price,
+  }));
   if (!membershipError && venues.length === 0)
     redirect(`/${locale}/onboarding`);
   const venueIds = venues.map((venue) => venue.id);
   const now = new Date();
   const weekAhead = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
   const fromDate = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-  const [bookingResult, receiptResult, paymentResult, hoursResult] = venueIds.length
+  const [bookingResult, receiptResult, paymentResult, hoursResult, profileResult] = venueIds.length
     ? await Promise.all([
         supabase
           .from('bookings')
@@ -175,13 +147,17 @@ export default async function OwnerDashboard({
           .order('created_at')
           .range(0, 999),
         supabase.from('venue_weekly_hours').select('venue_id,weekday,opens_at,closes_at').in('venue_id', venueIds),
+        profileRequest,
       ])
-    : [
+    : await Promise.all([
         { data: [], error: null },
         { data: [], count: 0, error: null },
         { data: [], error: null },
         { data: [], error: null },
-      ];
+        profileRequest,
+      ]);
+  const profile = profileResult.data;
+  const profileError = profileResult.error;
   const [bookingPages, paymentPages] = await Promise.all([
     collectPages<Booking>(bookingResult.data, (from, to) =>
       supabase

@@ -33,8 +33,11 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   const supabase = await createSupabaseServerClient();
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  // This session snapshot is used only for display and preference keys. Protected
+  // dashboard routes still verify the user and active session on the server.
+  const user = session?.user;
   const cookieStore = await cookies();
   const savedTheme = (user?.id ? cookieStore.get(`saha-owner-theme-${user.id}`)?.value : undefined)
     ?? cookieStore.get('saha-theme')?.value;
@@ -42,23 +45,6 @@ export default async function LocaleLayout({
     savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system'
       ? savedTheme
       : undefined;
-  let pendingReceiptCount: number | null = null;
-  if (user) {
-    const { data: memberships } = await supabase
-      .from('venue_memberships')
-      .select('venue_id')
-      .eq('user_id', user.id)
-      .is('revoked_at', null);
-    const venueIds = (memberships ?? []).map((membership) => membership.venue_id);
-    if (venueIds.length > 0) {
-      const { count, error } = await supabase
-        .from('booking_receipts')
-        .select('id,bookings!inner(venue_id)', { count: 'exact', head: true })
-        .eq('review_status', 'pending')
-        .in('bookings.venue_id', venueIds);
-      if (!error) pendingReceiptCount = count;
-    }
-  }
   return (
     <html
       lang={locale}
@@ -72,7 +58,7 @@ export default async function LocaleLayout({
           initialTheme={initialTheme}
           accountEmail={user?.email ?? user?.phone ?? '—'}
           accountId={user?.id}
-          pendingReceiptCount={pendingReceiptCount}
+          pendingReceiptCount={null}
         >
           {children}
         </SiteFrame>
