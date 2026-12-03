@@ -7,5 +7,5 @@ export function GET(request: NextRequest) {
     saved && isLocale(saved)
       ? saved
       : preferredLocale(request.headers.get('accept-language'));
-  return NextResponse.redirect(new URL(`/${locale}`, request.url));
+  return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
 }
